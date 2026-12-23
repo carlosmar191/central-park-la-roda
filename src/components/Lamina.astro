@@ -1,0 +1,55 @@
+---
+// Láminas propias al estilo de los carteles de viaje. Lienzo de 300 x 400.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{id === 'puente' && (
+  <g>
+    <rect width="300" height="400" fill="#f0b45c" /><circle cx="214" cy="112" r="46" fill="#fbe6bb" />
+    <path d="M0 176q40-60 92-36 34-52 92-20 46-34 116 18v120H0z" fill="#b5482a" /><path d="M0 204q60-44 120-14 60-40 180-2v60H0z" fill="#7c2f22" />
+    <rect y="246" width="300" height="154" fill="#2f5b57" /><path d="M0 262h300M40 300h90M170 318h100M20 346h70M150 366h110" stroke="#f0b45c" stroke-width="4" opacity=".5" />
+    <path d="M-10 250C60 180 240 180 310 250l-22 6C230 208 70 208 12 256z" fill="#f4eae2" /><path d="M-10 236C60 168 240 168 310 236" fill="none" stroke="#f4eae2" stroke-width="6" />
+    <path d="M22 214v24M58 194v26M96 184v24M150 180v22M204 184v24M242 194v26M278 214v24" stroke="#f4eae2" stroke-width="5" /><path d="M60 264q90-44 180 0-90 26-180 0z" fill="#1d3f3c" />
+    <text x="150" y="380" font-size="54">EL PUENTE</text>
+  </g>
+)}
+{id === 'cafe' && (
+  <g>
+    <rect width="300" height="400" fill="#f4eae2" /><path d="M0 0h300v250H0z" fill="#952821" />
+    <path d="M58 150h156v60a68 68 0 0 1-68 68h-20a68 68 0 0 1-68-68z" fill="#f4eae2" /><path d="M214 170h22a26 26 0 0 1 0 54h-26" fill="none" stroke="#f4eae2" stroke-width="16" /><ellipse cx="136" cy="150" rx="78" ry="16" fill="#4a260f" /><path d="M126 278h20a68 68 0 0 0 68-68v-30q-30 74-88 98z" fill="#cdbba9" />
+    <path d="M100 118q-16-22 0-42t0-42M138 118q-16-22 0-42t0-42M176 118q-16-22 0-42t0-42" fill="none" stroke="#f0b45c" stroke-width="9" stroke-linecap="round" />
+    <path d="M30 290h216" stroke="#1c1d16" stroke-width="12" stroke-linecap="round" /><text x="150" y="378" font-size="72" fill="#952821">CAFÉ</text>
+  </g>
+)}
+{id === 'linea' && (
+  <g>
+    <rect width="300" height="400" fill="#1c1d16" /><path d="M80 0v250q0 50 50 50h170" fill="none" stroke="#ff6a55" stroke-width="26" /><path d="M220 0v130q0 50-50 50H0" fill="none" stroke="#f2b66d" stroke-width="26" />
+    {[[80, 60], [80, 180], [220, 60], [190, 300]].map(([x, y]) => <circle cx={x} cy={y} r="17" fill="#f4eae2" stroke="#1c1d16" stroke-width="7" />)}
+    <g font-size="26" style="text-anchor:start"><text x="108" y="69">AM</text><text x="108" y="222">PM</text></g><text x="150" y="376" font-size="48">PRÓXIMA: BARRA</text>
+  </g>
+)}
+{id === 'banco' && (
+  <g>
+    <rect width="300" height="400" fill="#24382f" /><circle cx="196" cy="118" r="92" fill="#f2b66d" opacity=".25" /><circle cx="196" cy="118" r="54" fill="#f2b66d" opacity=".45" />
+    <path d="M0 70q50 20 40 80t30 120H0z" fill="#16251e" /><path d="M300 180q-40 20-34 90h34z" fill="#16251e" />
+    <path d="M190 146h12v160h-12zM180 300h32v10h-32z" fill="#0d1511" /><path d="M178 100h36l-6 46h-24z" fill="#fff3d6" /><path d="M174 100l22-24 22 24z" fill="#0d1511" />
+    <rect y="308" width="300" height="92" fill="#4e533d" /><path d="M36 236h128v12H36zM36 256h128v12H36zM30 280h140v12H30z" fill="#b9793f" /><path d="M46 232v86M154 232v86" stroke="#0d1511" stroke-width="8" />
+    <text x="150" y="380" font-size="56">SIN PRISA</text>
+  </g>
+)}
+{id === 'cana' && (
+  <g>
+    <rect width="300" height="400" fill="#4e533d" /><path d="M0 290h300v110H0z" fill="#29281b" />
+    <path d="M92 70h116l-14 214a14 14 0 0 1-14 12h-60a14 14 0 0 1-14-12z" fill="#e8a02c" /><path d="M160 70h48l-14 214a14 14 0 0 1-14 12h-26z" fill="#c97f1a" /><path d="M82 84a24 24 0 0 1 22-36 32 32 0 0 1 56-10 30 30 0 0 1 48 18 22 22 0 0 1 6 40q-10 16-24 4-16 18-34 2-14 22-28 0-24 14-46-18z" fill="#fff6e2" />
+    {[[122, 150], [140, 190], [118, 226], [162, 168], [152, 246], [170, 220]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#ffe3a3" />)}
+    <text x="150" y="374" font-size="68">LA CAÑA</text>
+  </g>
+)}
+{id === 'llanura' && (
+  <g>
+    <rect width="300" height="400" fill="#e2704a" /><circle cx="150" cy="190" r="86" fill="#f8d28a" /><path d="M0 170h300M0 196h300M0 224h300" stroke="#e2704a" stroke-width="7" opacity=".7" />
+    <path d="M0 236h300v164H0z" fill="#8a4a1e" /><path d="M150 236L-60 400h70zM150 236L70 400h50zM150 236l30 164h50zM150 236l140 164h80z" fill="#d79a3c" />
+    <path d="M206 244q-4-40 26-44 30 4 26 44z" fill="#2f3a22" /><path d="M228 230h8v18h-8z" fill="#1c1d16" /><path d="M30 246q-2-22 16-24 18 2 16 24z" fill="#2f3a22" />
+    <text x="150" y="376" font-size="68">LA RODA</text>
+  </g>
+)}

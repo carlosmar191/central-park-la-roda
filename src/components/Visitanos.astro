@@ -1,0 +1,63 @@
+---
+import { horarioTexto, negocio } from '../data/negocio';
+---
+<section class="visitanos" id="visitanos" aria-labelledby="t-visita">
+  <div class="contenido">
+    <div>
+      <h2 id="t-visita">Pásate</h2>
+      <address>{negocio.calle}<br />{negocio.localidad}</address>
+      <p class="acciones">
+        <a class="boton" href={negocio.ruta}>Cómo llegar</a>
+        <a class="boton borde" href={negocio.telefonoEnlace}>Llamar al {negocio.telefono}</a>
+      </p>
+    </div>
+    <div class="horario">
+      <h3>Horario</h3>
+      <dl>
+        {horarioTexto.map((h) => <div data-dias={h.indices.join()}><dt>{h.dias}</dt><dd>{h.horas}</dd></div>)}
+      </dl>
+      <p id="estado-visita" class="estado"></p>
+      <p>Acceso y aseo adaptados para silla de ruedas.</p>
+    </div>
+    <div class="mapa" data-mapa={negocio.mapa}>
+      <button type="button" class="boton borde">Ver el mapa aquí</button>
+      <p>Al abrirlo se carga Google Maps, que puede usar sus propias cookies.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { diaLocal, estado } from '../lib/apertura';
+  const hoy = String(diaLocal());
+  document.querySelectorAll<HTMLElement>('[data-dias]').forEach((el) => el.classList.toggle('hoy', el.dataset.dias!.split(',').includes(hoy)));
+  document.getElementById('estado-visita')!.textContent = estado().texto;
+
+  const mapa = document.querySelector<HTMLElement>('[data-mapa]')!;
+  mapa.querySelector('button')!.addEventListener('click', () => {
+    const marco = document.createElement('iframe');
+    marco.src = mapa.dataset.mapa!;
+    marco.title = 'Mapa de Central Park La Roda';
+    marco.referrerPolicy = 'no-referrer-when-downgrade';
+    mapa.classList.add('abierto');
+    mapa.replaceChildren(marco);
+    marco.focus();
+  });
+</script>
+
+<style>
+  .visitanos { background: var(--pared); color: var(--hueso); padding-block: clamp(56px, 8vw, 112px); }
+  .contenido { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px clamp(32px, 7vw, 112px); align-items: end; }
+  h2 { font-size: clamp(80px, 15vw, 208px); line-height: .85; }
+  address { margin-top: 18px; font-style: normal; font-size: clamp(20px, 2vw, 26px); line-height: 1.35; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .visitanos .boton:not(.borde) { background: var(--hueso); color: var(--rojo-rotulo); }
+  h3 { font-size: 34px; margin-bottom: 10px; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid #f4eae24d; }
+  dd { font-variant-numeric: tabular-nums; }
+  .hoy { font-weight: 600; } .hoy dt::after { content: ' (hoy)'; }
+  .estado { font-weight: 600; margin-block: 8px 4px; }
+  .mapa { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 28px; border-top: 1px solid #f4eae24d; }
+  .mapa :global(iframe) { width: 100%; height: min(60svh, 480px); border: 0; }
+  .mapa .boton { background: none; color: inherit; border: 0; cursor: pointer; }
+  @media (max-width: 760px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
+</style>

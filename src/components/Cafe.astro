@@ -1,0 +1,90 @@
+---
+import { euros, producto } from '../data/carta';
+import { mezclas } from '../data/cafes';
+
+const opciones = Object.entries(mezclas).map(([clave, m]) => ({ clave, m, p: producto(m.producto) }));
+const inicial = opciones[0];
+const grano = producto('cafe-grano');
+---
+<section class="gusto" aria-labelledby="t-cafe">
+  <div class="contenido">
+    <form>
+      <h2 id="t-cafe">¿Cómo te gusta el café?</h2>
+      <fieldset>
+        <legend>Carácter</legend>
+        <label><input type="radio" name="caracter" value="suave" checked /><span>Suave</span></label>
+        <label><input type="radio" name="caracter" value="intenso" /><span>Intenso</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Leche</legend>
+        <label><input type="radio" name="leche" value="leche" checked /><span>Con leche</span></label>
+        <label><input type="radio" name="leche" value="solo" /><span>Solo</span></label>
+      </fieldset>
+    </form>
+
+    <div class="vaso" aria-hidden="true" style={`--c:${inicial.m.cafe}%;--l:${inicial.m.leche}%;--e:${inicial.m.espuma}%`}>
+      <div class="cristal"><i class="espuma"></i><i class="leche"></i><i class="negro"></i></div>
+    </div>
+
+    <div class="resultado" aria-live="polite">
+      <p>Lo tuyo es un</p>
+      {opciones.map(({ clave, m, p }, i) => (
+        <div data-mezcla={clave} data-c={m.cafe} data-l={m.leche} data-e={m.espuma} hidden={i > 0}>
+          <h3>{p.nombre}</h3>
+          <p>{m.texto}</p>
+          <p class="precio"><a href={`/carta.html#${p.id}`}>Ver en la carta</a> <b>{euros(p.precio)}</b></p>
+        </div>
+      ))}
+      <p class="casa">¿Te lo llevas a casa? También hay <a href={`/carta.html#${grano.id}`}>café en bolsa</a>.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const seccion = document.querySelector<HTMLElement>('.gusto')!;
+  const form = seccion.querySelector('form')!;
+  const vaso = seccion.querySelector<HTMLElement>('.vaso')!;
+  const servir = () => {
+    const d = new FormData(form);
+    const clave = `${d.get('caracter')}-${d.get('leche')}`;
+    seccion.querySelectorAll<HTMLElement>('[data-mezcla]').forEach((el) => {
+      el.hidden = el.dataset.mezcla !== clave;
+      if (!el.hidden) for (const k of ['c', 'l', 'e']) vaso.style.setProperty(`--${k}`, `${el.dataset[k]}%`);
+    });
+  };
+  form.addEventListener('change', servir);
+  servir();
+</script>
+
+<style>
+  .gusto { padding-block: clamp(56px, 8vw, 120px); }
+  .contenido { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  h2 { font-size: clamp(44px, 5.6vw, 80px); margin-bottom: 28px; }
+  fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 0 18px; padding: 0; border: 0; max-width: 420px; }
+  legend { margin-bottom: 8px; font-weight: 600; }
+  label { position: relative; cursor: pointer; }
+  label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; }
+  label span { display: grid; place-items: center; min-height: 52px; border: 2px solid var(--sobre-fondo); font-weight: 600; }
+  label:first-of-type span { border-right: 0; border-radius: 4px 0 0 4px; } label:last-of-type span { border-radius: 0 4px 4px 0; }
+  label input:checked + span { background: var(--sobre-fondo); color: var(--fondo); }
+  label input:focus-visible + span { outline: 3px solid var(--ambar); outline-offset: 3px; }
+
+  .vaso { width: min(100%, 240px); margin-inline: auto; }
+  .cristal {
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3 / 4; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); background: color-mix(in srgb, var(--sobre-fondo) 14%, transparent);
+  }
+  .cristal::after { content: ''; position: absolute; inset: 0 62% 0 16%; background: #fff; opacity: .14; }
+  .cristal i { display: block; flex: none; transition: height .6s cubic-bezier(.3, .8, .3, 1); }
+  .espuma { height: var(--e); background: #fff8ea; } .leche { height: var(--l); background: #d9b48a; } .negro { height: var(--c); background: #4a260f; }
+
+  .resultado h3 { font-size: clamp(56px, 6.4vw, 92px); color: var(--acento); margin-block: 4px 12px; }
+  .precio { display: flex; gap: 20px; align-items: center; margin-top: 10px; font-weight: 600; }
+  a { display: inline-block; padding-block: 10px; font-weight: 600; text-underline-offset: 5px; }
+  .casa { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--linea); }
+  @media (max-width: 900px) {
+    .contenido { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+    form { grid-column: 1 / -1; }
+    .resultado h3 { font-size: clamp(44px, 12vw, 80px); }
+  }
+</style>

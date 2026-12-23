@@ -13,6 +13,8 @@ export type Producto = {
   precioDePrueba: boolean;
   /** null = sin datos. Nunca se deducen ni se inventan. */
   alergenos: string[] | null;
+  /** Sale en grande en la portada */
+  destacado?: boolean;
 };
 
 export const carta = datos as Producto[];

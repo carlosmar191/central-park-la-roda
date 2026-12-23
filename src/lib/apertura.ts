@@ -22,6 +22,9 @@ function tramo(clave: string): Tramo | null {
   return horario[masDias(clave, 0).getUTCDay()];
 }
 
+/** Día de la semana en La Roda. 0 = domingo. */
+export const diaLocal = (fecha = new Date()) => masDias(enLaRoda(fecha).clave, 0).getUTCDay();
+
 export const horaLocal = (fecha = new Date()) => enLaRoda(fecha).hora;
 
 export function estado(fecha = new Date()): { abierto: boolean; texto: string } {

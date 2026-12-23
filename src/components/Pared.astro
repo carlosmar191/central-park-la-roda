@@ -1,0 +1,102 @@
+---
+import Lamina from './Lamina.astro';
+
+const laminas = [
+  { id: 'puente', nombre: 'El puente', texto: 'El del parque de allí. El de aquí es una barra.' },
+  { id: 'cafe', nombre: 'Café', texto: 'Por aquí se empieza.' },
+  { id: 'linea', nombre: 'Próxima: barra', texto: 'Dos líneas, AM y PM, y una sola parada.' },
+  { id: 'banco', nombre: 'Sin prisa', texto: 'Para sentarse, que para correr ya está el resto del día.' },
+  { id: 'cana', nombre: 'La caña', texto: 'La otra mitad de la carta.' },
+  { id: 'llanura', nombre: 'La Roda', texto: 'Manhattan no tiene este horizonte.' },
+];
+---
+<section class="pared" aria-labelledby="t-pared">
+  <div class="contenido">
+    <h2 id="t-pared">La pared</h2>
+    <p>Descuelga un cuadro para verlo de cerca.</p>
+    <ul>
+      {laminas.map((l) => (
+        <li class={l.id}>
+          <button type="button" data-lamina={l.id} data-texto={l.texto} aria-label={`Ampliar la lámina ${l.nombre}`}>
+            <svg viewBox="0 0 300 400" aria-hidden="true"><Lamina id={l.id} /></svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <dialog id="cuadro" aria-labelledby="cuadro-texto">
+    <div class="marco"></div>
+    <p id="cuadro-texto"></p>
+    <button type="button" class="boton">Volver a colgarlo</button>
+  </dialog>
+</section>
+
+<script>
+  const cuadro = document.getElementById('cuadro') as HTMLDialogElement;
+  const marco = cuadro.querySelector<HTMLElement>('.marco')!;
+  const texto = cuadro.querySelector<HTMLElement>('#cuadro-texto')!;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let origen: HTMLButtonElement | null = null;
+
+  // El cuadro viaja desde su sitio en la pared hasta el centro, y vuelve al cerrarlo.
+  const viaje = (inverso: boolean) => {
+    const a = origen!.getBoundingClientRect(), b = marco.getBoundingClientRect();
+    const lejos = { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}) rotate(0deg)` };
+    const medio = { transform: `translate(${(a.left - b.left) * 0.4}px, ${(a.top - b.top) * 0.4}px) scale(${(a.width / b.width + 1) / 2}) rotate(-4deg)`, offset: 0.45 };
+    return marco.animate([lejos, medio, { transform: 'none' }], {
+      duration: quieto.matches ? 0 : inverso ? 320 : 480, easing: 'cubic-bezier(.3, .7, .2, 1)', direction: inverso ? 'reverse' : 'normal', fill: 'both',
+    });
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lamina]').forEach((b) => b.addEventListener('click', () => {
+    origen = b;
+    marco.replaceChildren(b.querySelector('svg')!.cloneNode(true));
+    texto.textContent = b.dataset.texto!;
+    cuadro.classList.remove('cerrando');
+    cuadro.showModal();
+    b.classList.add('descolgado');
+    viaje(false);
+  }));
+
+  const colgar = async () => {
+    if (!cuadro.open || cuadro.classList.contains('cerrando')) return;
+    cuadro.classList.add('cerrando');
+    await viaje(true).finished;
+    origen!.classList.remove('descolgado');
+    cuadro.close();
+    origen!.focus({ preventScroll: true });
+  };
+  cuadro.addEventListener('cancel', (e) => { e.preventDefault(); colgar(); });
+  cuadro.addEventListener('click', (e) => { if (e.target === cuadro) colgar(); });
+  cuadro.querySelector('button')!.addEventListener('click', colgar);
+</script>
+
+<style>
+  .pared { position: relative; background: var(--pared); color: var(--hueso); padding-block: clamp(56px, 8vw, 112px); }
+  h2 { font-size: clamp(52px, 9vw, 128px); }
+  .contenido > p { margin-top: 10px; }
+  ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); align-items: center; margin-top: clamp(28px, 4vw, 56px); }
+  li { grid-column: span 3; }
+  .cafe, .cana { grid-column: span 4; } .linea, .llanura { grid-column: span 5; padding-inline: 8%; }
+  .pared li button, .marco { display: block; width: 100%; padding: 0; border: clamp(6px, .9vw, 12px) solid #12120d; background: #12120d; box-shadow: 0 10px 18px -4px #0009; }
+  .pared li button { cursor: pointer; transform-origin: 50% -8px; transition: transform .25s; }
+  .pared li button:hover { transform: rotate(-1.6deg); }
+  .descolgado { visibility: hidden; }
+  .pared :global(svg) { display: block; width: 100%; }
+  .pared :global(svg text) { font-family: var(--titular); font-weight: 700; text-anchor: middle; }
+  .pared :global(svg text:not([fill])) { fill: #f4eae2; }
+  .pared :global(svg g[style] text) { text-anchor: start; }
+  dialog { border: 0; padding: 16px; background: none; color: var(--hueso); text-align: center; max-width: none; max-height: none; overflow: visible; }
+  dialog::backdrop { background: #0d0e0aeb; animation: oscurecer .3s; }
+  .cerrando::backdrop { opacity: 0; transition: opacity .3s; }
+  .marco { width: min(82vw, 60svh, 480px); margin-inline: auto; transform-origin: 0 0; }
+  #cuadro-texto { margin: 22px auto 18px; font-size: 19px; max-width: 34ch; }
+  .cerrando #cuadro-texto, .cerrando .boton { opacity: 0; }
+  @keyframes oscurecer { from { opacity: 0; } }
+  @media (max-width: 760px) {
+    ul { grid-template-columns: 1fr 1fr; }
+    li, .cafe, .cana, .linea, .llanura { grid-column: auto; padding: 0; }
+    li:nth-child(even) { transform: translateY(24px); }
+    ul { padding-bottom: 24px; }
+  }
+</style>

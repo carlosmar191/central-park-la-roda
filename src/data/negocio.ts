@@ -6,6 +6,9 @@ export const negocio = {
   telefono: '604 87 31 70',
   telefonoEnlace: 'tel:+34604873170',
   ruta: 'https://www.google.com/maps/dir/?api=1&destination=39.2028157,-2.1573741',
+  mapa: 'https://www.google.com/maps?q=39.2028157,-2.1573741&z=17&hl=es&output=embed',
+  latitud: 39.2028157,
+  longitud: -2.1573741,
   zona: 'Europe/Madrid',
 };
 
@@ -27,8 +30,8 @@ export const horario: Tramo[] = [
 export const festivos: Record<string, Tramo | null> = {};
 
 export const horarioTexto = [
-  { dias: 'Sábado a jueves', horas: '9:00–21:00' },
-  { dias: 'Viernes', horas: '9:00–24:00' },
+  { dias: 'Sábado a jueves', horas: '9:00–21:00', indices: [6, 0, 1, 2, 3, 4] },
+  { dias: 'Viernes', horas: '9:00–24:00', indices: [5] },
 ];
 
 // Hora a la que la web pasa de AM a PM.

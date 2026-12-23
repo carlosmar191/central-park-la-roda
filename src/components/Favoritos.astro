@@ -1,0 +1,88 @@
+---
+import Dibujo from './Dibujo.astro';
+import { carta, euros } from '../data/carta';
+
+const favoritos = carta.filter((p) => p.destacado);
+---
+<section class="favoritos" aria-labelledby="t-favoritos">
+  <div class="contenido cabeza">
+    <h2 id="t-favoritos">Cinco para empezar</h2>
+    <div class="flechas">
+      <button type="button" data-ir="-1" aria-label="Producto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg></button>
+      <button type="button" data-ir="1" aria-label="Producto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button>
+    </div>
+  </div>
+  <ul class="carril" tabindex="0" aria-label="Productos destacados, desliza para ver más">
+    {favoritos.map((p) => (
+      <li>
+        <a href={`/carta.html#${p.id}`}>
+          <svg viewBox="0 0 200 200" aria-hidden="true"><Dibujo id={p.id} /></svg>
+          <span class="nombre">{p.nombre}</span>
+          <span class="pie"><span>{p.descripcion}</span><b>{euros(p.precio)}</b></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const seccion = document.querySelector<HTMLElement>('.favoritos')!;
+  const carril = seccion.querySelector<HTMLElement>('.carril')!;
+  const botones = [...seccion.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+  const suave = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
+  const ancho = () => {
+    const [a, b] = carril.children as unknown as HTMLElement[];
+    return b.offsetLeft - a.offsetLeft;
+  };
+  const mover = (n: number) => carril.scrollBy({ left: n * ancho(), behavior: suave() });
+  botones.forEach((b) => b.addEventListener('click', () => mover(Number(b.dataset.ir))));
+  carril.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    mover(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  // Se apagan las flechas en los extremos y el plato gira un poco al pasar por el centro.
+  const platos = [...carril.querySelectorAll('svg')];
+  let pedido = 0;
+  const pintar = () => {
+    pedido = 0;
+    const max = carril.scrollWidth - carril.clientWidth;
+    botones[0].disabled = carril.scrollLeft < 4;
+    botones[1].disabled = carril.scrollLeft > max - 4;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const caja = carril.getBoundingClientRect();
+    const cajas = platos.map((s) => s.parentElement!.getBoundingClientRect());
+    platos.forEach((s, i) => {
+      const d = (cajas[i].left + cajas[i].width / 2 - caja.width / 2) / caja.width;
+      s.style.transform = `rotate(${(d * 34).toFixed(2)}deg)`;
+    });
+  };
+  const pedir = () => { pedido ||= requestAnimationFrame(pintar); };
+  carril.addEventListener('scroll', pedir, { passive: true });
+  new ResizeObserver(pedir).observe(carril);
+</script>
+
+<style>
+  .favoritos { position: relative; background: var(--rojo-rotulo); color: var(--hueso); padding-block: clamp(48px, 7vw, 96px); }
+  .cabeza { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  h2 { font-size: clamp(44px, 7vw, 96px); }
+  .flechas { display: flex; gap: 10px; }
+  button { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--hueso); border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: opacity .2s, background-color .2s, color .2s; }
+  button:hover:not(:disabled) { background: var(--hueso); color: var(--rojo-rotulo); }
+  button:disabled { opacity: .35; cursor: default; }
+  button svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .carril {
+    --borde: max(clamp(16px, 5vw, 64px), (100vw - 1240px) / 2);
+    display: flex; gap: clamp(28px, 4vw, 64px); margin-top: 12px; padding: 20px var(--borde);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--borde); scrollbar-width: none;
+  }
+  .carril::-webkit-scrollbar { display: none; }
+  li { flex: 0 0 clamp(250px, 72vw, 400px); scroll-snap-align: start; }
+  li a { display: block; text-decoration: none; }
+  li svg { display: block; width: 100%; will-change: transform; }
+  .nombre { display: block; margin-top: 14px; font: 700 clamp(32px, 4vw, 46px)/1 var(--titular); text-transform: uppercase; }
+  .pie { display: flex; justify-content: space-between; gap: 20px; margin-top: 8px; padding-top: 10px; border-top: 2px solid #f4eae266; }
+  .pie b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  li a:hover .nombre { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+</style>

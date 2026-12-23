@@ -87,15 +87,20 @@ Una portada larga y una página de carta.
 |---|---|---|
 | 1. Fachada | Rótulo vertical, "Café, cerveza, comida, gente", estado abierto/cerrado, botones Carta y Cómo llegar | El rótulo se enciende y al bajar se entra por la puerta |
 | 2. AM / PM | Qué apetece a cada hora | El interruptor cambia luz, colores y productos |
-| 3. Favoritos | 4 o 5 productos en grande | Arrastrar o deslizar, con botones y teclado |
-| 4. La pared | Fotos del local en marcos negros | Pulsar un cuadro lo descuelga y amplía |
+| 3. Favoritos | 5 productos en grande (`destacado` en `carta.json`) | Arrastrar o deslizar, con botones y teclado |
+| 4. La pared | Láminas ilustradas propias en marcos negros; se cambian por fotos del local cuando haya | Pulsar un cuadro lo descuelga y amplía |
 | 5. El café | Origen, tostador y bolsas para casa | Selector sencillo: suave/intenso, con leche/solo |
 | 6. Visítanos | Horario, mapa, teléfono, accesibilidad | Ruta en Maps; el mapa carga al pulsarlo |
-| `/carta` | Carta completa con precios y alérgenos | Categorías fijas, buscador, filtros por dieta y alérgeno |
+| `/carta` | Carta completa con precios y alérgenos | Categorías fijas, buscador y filtro mañana/tarde. Los de dieta y alérgeno, cuando haya datos |
 
 En móvil, barra inferior fija con **Carta · Llamar · Cómo llegar**.
 
 `/carta` es la página que abrirá el QR de las mesas: carga inmediata, sin animación de entrada y legible sin JavaScript.
+
+### Cómo funcionan las transiciones
+A Carlos le pareció tosca la primera versión, sobre todo al deslizar. Ahora:
+- **Entrada:** la fachada se queda fija y tapa a la sección de la mesa. Al bajar, la cámara avanza hacia la puerta y la mesa se ve por el hueco, creciendo a la vez. Sin fundidos a color plano ni tramos vacíos.
+- **AM/PM:** View Transitions con una máscara difuminada; la noche baja y el día sube. Sin soporte, los colores se funden.
 
 ### Reglas de interacción
 - La interacción nunca se interpone: carta, horario y teléfono están a un toque desde el primer segundo. Sin pantalla de carga ni sonido automático.
@@ -161,6 +166,8 @@ El conector de WordPress funciona, pero la cuenta no tiene ningún sitio (23/12/
 src/
   data/negocio.ts     datos del punto 2, única fuente
   data/carta.json     carta del punto 5
+  data/momentos.ts    qué hay en la mesa a cada hora
+  data/cafes.ts       selector de café
   components/         una sección por archivo
   layouts/  pages/    index.astro, carta.astro, legales
   styles/tokens.css   colores, tipografía, espacios
@@ -205,6 +212,8 @@ Fotos que conviene pedir: fachada de día y de noche, barra, pared de carteles, 
 - Aviso legal, privacidad y cookies antes de publicar. Sin cookies de terceros no hace falta banner: por eso el mapa carga al pulsarlo.
 
 ## 9. Forma de trabajar
+
+Hecho (23/12/2026): pasos 1 a 4, con carta de ejemplo e ilustraciones propias. Falta el paso 5.
 
 1. Base del proyecto, tokens y datos.
 2. Fachada y cambio AM/PM: aquí se decide el tono. Enseñar a Carlos antes de seguir.

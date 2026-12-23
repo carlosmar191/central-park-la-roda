@@ -3,38 +3,125 @@ import Base from '../layouts/Base.astro';
 import { carta, categorias, euros, hayPreciosDePrueba } from '../data/carta';
 ---
 <Base titulo="Carta de Central Park, cafetería en La Roda" descripcion="Cafés, tostadas, bollería, picoteo y bebidas de Central Park La Roda.">
-  <div class="contenido">
+  <div class="contenido cabeza">
     <h1>La carta</h1>
     {hayPreciosDePrueba && <p class="aviso">Carta de ejemplo: los productos y precios son provisionales.</p>}
-    <div class="grupos">
-      {categorias.map((c) => (
-        <section>
-          <h2 id={c.id}>{c.nombre}</h2>
-          <ul>
-            {carta.filter((p) => p.categoria === c.id).map((p) => (
-              <li id={p.id}>
-                <div><strong>{p.nombre}</strong>{p.descripcion && <span>{p.descripcion}</span>}</div>
-                <b>{euros(p.precio)}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <form class="filtros" role="search">
+      <input id="buscar" type="search" placeholder="Busca un producto" aria-label="Busca un producto" autocomplete="off" />
+      <fieldset>
+        <legend class="solo-lector">Momento del día</legend>
+        <label><input type="radio" name="momento" value="" checked /><span>Todo</span></label>
+        <label><input type="radio" name="momento" value="am" /><span>Mañana</span></label>
+        <label><input type="radio" name="momento" value="pm" /><span>Tarde</span></label>
+      </fieldset>
+    </form>
+  </div>
+
+  <nav class="categorias" aria-label="Categorías">
+    <div class="contenido">{categorias.map((c) => <a href={`#${c.id}`}>{c.nombre}</a>)}</div>
+  </nav>
+
+  <div class="contenido lista">
+    {categorias.map((c) => (
+      <section id={c.id} aria-labelledby={`t-${c.id}`}>
+        <h2 id={`t-${c.id}`}>{c.nombre}</h2>
+        <ul>
+          {carta.filter((p) => p.categoria === c.id).map((p) => (
+            <li id={p.id} data-momento={p.momento.join(' ')} data-texto={`${p.nombre} ${p.descripcion ?? ''} ${c.nombre}`}>
+              <div><strong>{p.nombre}</strong>{p.descripcion && <span>{p.descripcion}</span>}</div>
+              <b>{euros(p.precio)}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p id="nada" hidden>No hay nada con esa búsqueda. <button type="button">Ver toda la carta</button></p>
+    <p id="cuenta" class="solo-lector" role="status"></p>
     <p class="aviso">Consulta los alérgenos en barra.</p>
   </div>
 </Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filtros')!;
+  const buscar = document.getElementById('buscar') as HTMLInputElement;
+  const nada = document.getElementById('nada')!;
+  const cuenta = document.getElementById('cuenta')!;
+  const secciones = [...document.querySelectorAll<HTMLElement>('.lista section')];
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.categorias a')];
+  const llano = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const filtrar = () => {
+    const palabras = llano(buscar.value).split(/\s+/).filter(Boolean);
+    const momento = String(new FormData(form).get('momento') ?? '');
+    let total = 0;
+    secciones.forEach((s, i) => {
+      let visibles = 0;
+      s.querySelectorAll('li').forEach((li) => {
+        const texto = llano(li.dataset.texto!);
+        const si = palabras.every((w) => texto.includes(w)) && (!momento || li.dataset.momento!.includes(momento));
+        li.hidden = !si;
+        if (si) visibles++;
+      });
+      s.hidden = !visibles;
+      enlaces[i].hidden = !visibles;
+      total += visibles;
+    });
+    nada.hidden = total > 0;
+    cuenta.textContent = palabras.length || momento ? `${total} ${total === 1 ? 'producto' : 'productos'}` : '';
+  };
+  form.addEventListener('input', filtrar);
+  form.addEventListener('submit', (e) => { e.preventDefault(); buscar.blur(); });
+  nada.querySelector('button')!.addEventListener('click', () => { form.reset(); filtrar(); buscar.focus(); });
+  filtrar();
+
+  // Marca la categoría que se está leyendo y la mantiene a la vista en la fila.
+  const fila = document.querySelector<HTMLElement>('.categorias .contenido')!;
+  let activa = -1, pedido = 0;
+  const seguir = () => {
+    pedido = 0;
+    let i = secciones.findLastIndex((s) => !s.hidden && s.getBoundingClientRect().top < innerHeight * 0.4);
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 4) i = secciones.findLastIndex((s) => !s.hidden);
+    if (i === activa) return;
+    activa = i;
+    enlaces.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (i >= 0) fila.scrollTo({ left: enlaces[i].offsetLeft - fila.clientWidth / 2 + enlaces[i].offsetWidth / 2 });
+  };
+  addEventListener('scroll', () => { pedido ||= requestAnimationFrame(seguir); }, { passive: true });
+  seguir();
+</script>
+
 <style>
-  .contenido { padding-block: clamp(32px, 6vw, 80px); }
-  h1 { font-size: clamp(56px, 11vw, 128px); }
+  .cabeza { padding-top: clamp(28px, 5vw, 64px); }
+  h1 { font-size: clamp(64px, 13vw, 160px); line-height: .85; }
   .aviso { margin-top: 14px; color: var(--suave); }
-  .grupos { columns: 2; column-gap: clamp(32px, 6vw, 96px); margin-top: 40px; }
-  section { break-inside: avoid; padding-bottom: 40px; }
-  h2 { font-size: 36px; color: var(--acento); margin-bottom: 8px; }
-  li { display: flex; justify-content: space-between; gap: 20px; padding-block: 12px; border-bottom: 1px solid var(--linea); scroll-margin-top: 90px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 24px 20px; }
+  :global(html:not(.js)) .filtros { display: none; }
+  #buscar { flex: 1 1 260px; min-height: 52px; padding: 0 16px; border: 2px solid var(--sobre-fondo); border-radius: 4px; background: none; color: inherit; }
+  #buscar::placeholder { color: var(--suave); opacity: 1; }
+  fieldset { flex: 1 1 260px; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; border: 2px solid var(--sobre-fondo); border-radius: 4px; max-width: 420px; }
+  label { position: relative; }
+  label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label span { display: grid; place-items: center; height: 100%; min-height: 48px; font-weight: 600; }
+  label input:checked + span { background: var(--sobre-fondo); color: var(--fondo); }
+  label input:focus-visible + span { outline: 3px solid var(--ambar); outline-offset: 4px; }
+
+  .categorias { position: sticky; top: 64px; z-index: 5; background: var(--fondo); border-bottom: 2px solid var(--sobre-fondo); }
+  .categorias .contenido { position: relative; display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+  .categorias .contenido::-webkit-scrollbar { display: none; }
+  .categorias a { flex: none; padding-block: 13px 10px; border-bottom: 4px solid transparent; font: 700 23px/1 var(--titular); text-transform: uppercase; text-decoration: none; }
+  .categorias a[aria-current] { color: var(--acento); border-color: currentColor; }
+  .categorias a:focus-visible { outline-offset: -3px; }
+
+  .lista { padding-block: 16px clamp(48px, 7vw, 96px); }
+  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 48px; padding-block: 32px 16px; scroll-margin-top: 116px; }
+  section[hidden], li[hidden], a[hidden] { display: none !important; }
+  h2 { font-size: clamp(40px, 5vw, 64px); color: var(--acento); }
+  li { display: flex; justify-content: space-between; gap: 20px; padding-block: 14px; border-bottom: 1px solid var(--linea); scroll-margin-top: 150px; }
   li:target { background: color-mix(in srgb, var(--acento) 14%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--acento) 14%, transparent); }
-  strong { font-weight: 600; font-size: 19px; }
-  span { display: block; color: var(--suave); }
-  b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  @media (max-width: 760px) { .grupos { columns: 1; } }
+  strong { font-weight: 600; font-size: 20px; }
+  li span { display: block; color: var(--suave); }
+  b { font-weight: 600; font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #nada { padding-block: 48px 24px; font-size: 20px; }
+  #nada button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  @media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -56,11 +56,14 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
         <radialGradient id="resplandor"><stop offset="0" stop-color="#ffe6d2" stop-opacity=".5" /><stop offset="1" stop-color="#ffb89a" stop-opacity="0" /></radialGradient>
         <linearGradient id="reflejo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a24a" stop-opacity=".55" /><stop offset="1" stop-color="#f2a24a" stop-opacity="0" /></linearGradient>
         <linearGradient id="cristal" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0" /><stop offset=".42" stop-color="#fff" stop-opacity=".16" /><stop offset=".5" stop-color="#fff" stop-opacity=".03" /><stop offset=".56" stop-color="#fff" stop-opacity=".12" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /></linearGradient>
-        <clipPath id="huecos">{huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} />)}</clipPath>
+        <clipPath id="ventanas">{[huecos[0], huecos[2]].map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} />)}</clipPath>
+        <clipPath id="portal"><rect x="730" y="60" width="280" height="514" /></clipPath>
       </defs>
 
-      <!-- Interior: un solo bar continuo, visto a través de los tres huecos -->
-      <g clip-path="url(#huecos)">
+      <!-- Interior: un solo bar continuo, visto a través de los tres huecos.
+           Al entrar, lo que se ve por la puerta se desvanece y detrás aparece la sección siguiente. -->
+      <g clip-path="url(#portal)" id="tras-puerta"><use href="#interior" /></g>
+      <g clip-path="url(#ventanas)">
         <g id="interior">
           <rect x="-40" y="40" width="1680" height="540" fill="url(#blanco)" />
           <rect x="-40" y="40" width="1680" height="54" fill="#2b2a1d" />
@@ -110,7 +113,7 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
             </g>
           ))}
         </g>
-        {huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="url(#cristal)" class="brillo" />)}
+        {[huecos[0], huecos[2]].map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="url(#cristal)" class="brillo" />)}
       </g>
 
       <!-- Muro -->
@@ -120,22 +123,26 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
 
       <g fill="none" stroke="#12120d" stroke-width="12">
         {huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} />)}
-        <path d="M1315 60V500" stroke-width="8" /><path d="M870 60V570" stroke-width="8" />
+        <path d="M1315 60V500" stroke-width="8" />
       </g>
 
       <!-- Vinilos -->
       <g class="vinilo">
         {['CAFÉ', 'CERVEZA', 'COMIDA', 'GENTE'].map((t, i) => <text x="66" y={186 + i * 47} font-size="50">{t}</text>)}
       </g>
-      <g class="vinilo am" data-poner="am">
-        <rect x="738" y="150" width="124" height="190" fill="transparent" stroke="none" />
-        <text x="800" y="208" font-size="50" text-anchor="middle">AM</text>
-        <path class="trazo" d="M762 238h64v32a28 28 0 0 1-28 28h-8a28 28 0 0 1-28-28zM826 246h10a14 14 0 0 1 0 28h-11M750 314h92" />
-      </g>
 
-      <!-- Hoja de la puerta: se abre al bajar -->
-      <g id="hoja">
-        <rect x="874" y="66" width="130" height="502" fill="#fff" opacity=".04" />
+      <!-- Hojas de la puerta: se abren hacia dentro al bajar -->
+      <g id="hoja-am">
+        <rect x="736" y="66" width="131" height="502" fill="url(#cristal)" />
+        <g class="vinilo am" data-poner="am">
+          <rect x="738" y="150" width="124" height="190" fill="transparent" stroke="none" />
+          <text x="800" y="208" font-size="50" text-anchor="middle">AM</text>
+          <path class="trazo" d="M762 238h64v32a28 28 0 0 1-28 28h-8a28 28 0 0 1-28-28zM826 246h10a14 14 0 0 1 0 28h-11M750 314h92" />
+        </g>
+        <rect x="736" y="66" width="131" height="502" fill="none" stroke="#12120d" stroke-width="9" />
+      </g>
+      <g id="hoja-pm">
+        <rect x="874" y="66" width="130" height="502" fill="url(#cristal)" />
         <g class="vinilo pm" data-poner="pm">
           <rect x="878" y="150" width="124" height="190" fill="transparent" stroke="none" />
           <text x="938" y="208" font-size="50" text-anchor="middle">PM</text>
@@ -163,7 +170,6 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
       </g>
       <path class="losas" d="M-1400 606H3000M100 574l-40 70M340 574l-26 70M560 574l-14 70M1130 574l22 70M1330 574l34 70M1520 574l46 70" />
     </svg>
-    <div class="umbral" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -182,26 +188,97 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
 
   // La taza y la copa del cristal también cambian el ambiente. El control accesible está en la cabecera.
   document.querySelectorAll<SVGGElement>('[data-poner]').forEach((g) =>
-    g.addEventListener('click', () => ponerMomento(g.dataset.poner as Momento)),
+    g.addEventListener('click', () => ponerMomento(g.dataset.poner as Momento, { telon: true })),
   );
 
   const seccion = document.getElementById('fachada')!;
+  const calle = seccion.querySelector<HTMLElement>('.calle')!;
+  const texto = seccion.querySelector<HTMLElement>('.rotulacion')!;
   const escena = seccion.querySelector<SVGSVGElement>('.escena')!;
   const interior = document.getElementById('interior')!;
+  const trasPuerta = document.getElementById('tras-puerta')!;
+  const hojaAM = document.getElementById('hoja-am')!;
+  const hojaPM = document.getElementById('hoja-pm')!;
+  const dentro = document.getElementById('mesa')!;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Al bajar, la puerta se abre y se entra en el local.
-  let pedido = 0;
-  const entrar = () => {
-    pedido = 0;
-    if (quieto.matches) return;
-    const recorrido = seccion.offsetHeight - innerHeight;
-    const p = recorrido > 0 ? Math.min(1, Math.max(0, scrollY / recorrido)) : 0;
-    seccion.style.setProperty('--p', p.toFixed(4));
+  // Al bajar se abre la puerta y la cámara la cruza. La sección siguiente ya está detrás del hueco.
+  const PUERTA = { x: 870, y: 317, ancho: 262, alto: 496 };
+  let cx = 0, cy = 0, dx = 0, dy = 0, aumento = 1, recorrido = 1;
+  const medir = () => {
+    const k = escena.clientHeight / 640;
+    const w = calle.clientWidth, h = calle.clientHeight;
+    cx = PUERTA.x * k; cy = PUERTA.y * k;
+    // Lo que hay que mover la escena para que la puerta acabe centrada, y crecer para que no se vea el marco.
+    dx = w / 2 - ((w - escena.clientWidth) / 2 + cx);
+    dy = h / 2 - (texto.offsetTop + texto.offsetHeight + cy);
+    aumento = 1.12 * Math.max(w / (PUERTA.ancho * k), h / (PUERTA.alto * k));
+    recorrido = Math.max(1, seccion.offsetHeight - h);
+    escena.style.transformOrigin = `${cx}px ${cy}px`;
   };
-  const pedir = () => { pedido ||= requestAnimationFrame(entrar); };
-  addEventListener('resize', pedir, { passive: true });
-  pedir();
+
+  const tramo = (p: number, a: number, b: number) => {
+    const t = Math.min(1, Math.max(0, (p - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const pintar = (p: number) => {
+    // Crecer en potencias se percibe como avanzar a velocidad constante.
+    const zoom = Math.pow(aumento, Math.pow(p, 1.35));
+    const centrar = tramo(p, 0, 0.8);
+    escena.style.transform = `translate3d(${dx * centrar}px, ${dy * centrar}px, 0) scale(${zoom})`;
+    texto.style.opacity = String(1 - tramo(p, 0.02, 0.26));
+    texto.style.transform = `translate3d(0, ${-60 * tramo(p, 0, 0.3)}px, 0)`;
+    texto.style.visibility = p > 0.26 ? 'hidden' : '';
+    const giro = tramo(p, 0.03, 0.42);
+    const ancho = Math.cos(giro * 1.42);
+    hojaAM.style.transform = `skewY(${giro * 7}deg) scaleX(${ancho})`;
+    hojaPM.style.transform = `skewY(${-giro * 7}deg) scaleX(${ancho})`;
+    trasPuerta.style.opacity = String(1 - tramo(p, 0.2, 0.46));
+    const hojas = String(1 - tramo(p, 0.4, 0.6));
+    hojaAM.style.opacity = hojas;
+    hojaPM.style.opacity = hojas;
+
+    // Lo de dentro se ve entero por el hueco, pequeño al principio, y crece a la vez que la puerta.
+    const llegado = p >= 0.999;
+    const fondo = Math.min(1, (zoom / aumento) * 1.12);
+    dentro.style.transformOrigin = `50% ${calle.clientHeight / 2}px`;
+    dentro.style.transform = llegado ? '' : `translate3d(${-dx * (1 - centrar)}px, ${scrollY - recorrido - dy * (1 - centrar)}px, 0) scale(${fondo})`;
+    dentro.style.opacity = llegado ? '' : String(tramo(p, 0.38, 0.62));
+    dentro.style.willChange = llegado ? '' : 'transform';
+    calle.style.visibility = llegado ? 'hidden' : '';
+  };
+
+  // El avance sigue al dedo con un poco de inercia: los saltos de la rueda y del móvil se suavizan.
+  let actual = -1, anterior = 0, pedido = 0;
+  const objetivo = () => Math.min(1, Math.max(0, scrollY / recorrido));
+  const paso = (t: number) => {
+    const meta = objetivo();
+    const dt = anterior ? Math.min(64, t - anterior) : 16;
+    anterior = t;
+    actual = actual < 0 ? meta : actual + (meta - actual) * (1 - Math.exp(-dt / 85));
+    if (Math.abs(meta - actual) < 0.0008) actual = meta;
+    pintar(actual);
+    if (actual === meta) { pedido = 0; anterior = 0; } else pedido = requestAnimationFrame(paso);
+  };
+  const pedir = () => { if (!quieto.matches) pedido ||= requestAnimationFrame(paso); };
+  const recolocar = () => {
+    if (quieto.matches) {
+      for (const el of [escena, texto, hojaAM, hojaPM, trasPuerta, calle, dentro]) el.removeAttribute('style');
+      return;
+    }
+    medir();
+    actual = -1;
+    pedir();
+  };
+  // El titular cambia de alto al cargar la tipografía, y con él el sitio que queda para la escena.
+  const tamanos = new ResizeObserver(recolocar);
+  tamanos.observe(calle);
+  tamanos.observe(texto);
+  quieto.addEventListener('change', recolocar);
+  // Con el tabulador se llega a la mesa sin quedarse detrás de la fachada.
+  dentro.addEventListener('focusin', () => {
+    if (!quieto.matches && scrollY < recorrido) scrollTo(0, Math.ceil(recorrido));
+  });
   addEventListener('scroll', pedir, { passive: true });
 
   // Con ratón, el interior se mueve un poco detrás del cristal.
@@ -213,12 +290,11 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
 </script>
 
 <style>
-  .fachada { --p: 0; background: var(--pared); color: var(--hueso); transition: background-color .5s; }
-  .calle { position: relative; display: flex; flex-direction: column; height: calc(100svh - 64px); min-height: 620px; overflow: hidden; }
+  .fachada { position: relative; z-index: 1; background: var(--pared); color: var(--hueso); }
+  .calle { position: relative; display: flex; flex-direction: column; height: var(--alto-calle); overflow: hidden; }
   .rotulacion {
     position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 24px 48px;
     padding-block: clamp(16px, 4svh, 44px) clamp(16px, 3svh, 32px);
-    opacity: calc(1 - var(--p) * 4);
   }
   h1 { font-size: clamp(50px, min(8vw, 14svh), 124px); }
   h1 span { display: block; }
@@ -230,8 +306,8 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
   .fachada .boton:not(.borde) { background: var(--hueso); color: var(--rojo-rotulo); }
 
   /* Siempre al alto disponible y centrada: el móvil recorta los lados, una pantalla ancha ve más muro */
-  .escena { flex: 1; min-height: 0; aspect-ratio: 1600 / 640; align-self: center; overflow: visible; display: block; transform-origin: 58.6% 56.25%; transform: scale(calc(1 + var(--p) * var(--p) * 5)); }
-  .muro { fill: var(--pared); transition: fill .5s; }
+  .escena { flex: 1; min-height: 0; aspect-ratio: 1600 / 640; align-self: center; overflow: visible; display: block; }
+  .muro { fill: var(--pared); }
   .pieza { fill: color-mix(in srgb, #3d452d, #14150e calc(var(--luz) * 70%)); }
   .baldosa { fill: #efe6d8; } .junta { fill: #cbbfac; } .encimera { fill: #efe3d3; }
   .globo { fill: #fbf4ea; }
@@ -239,7 +315,7 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
   .acera { fill: color-mix(in srgb, #8f8778, #17150f calc(var(--luz) * 100%)); }
   .losas { stroke: #0004; stroke-width: 2; fill: none; }
   .brillo { opacity: calc(1 - var(--luz) * .6); }
-  .solo-pm { opacity: var(--luz); transition: opacity .6s; }
+  .solo-pm { opacity: var(--luz); }
   #interior { transition: transform .25s ease-out; }
 
   .vinilo { font-family: var(--titular); font-weight: 700; fill: #b3261c; }
@@ -251,21 +327,23 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
   :global([data-momento='pm']) .vinilo { fill: var(--rojo-neon); }
   :global([data-momento='pm']) .vinilo .trazo { stroke: var(--rojo-neon); }
 
-  #hoja { transform-box: view-box; transform-origin: 1008px 0; transform: scaleX(calc(1 - min(var(--p) * 2, 1) * .82)); }
-  .umbral { position: absolute; inset: 0; z-index: 3; background: var(--fondo); opacity: calc((var(--p) - .72) * 3.6); pointer-events: none; }
+  #hoja-am, #hoja-pm { transform-box: view-box; transform-origin: 732px 317px; }
+  #hoja-pm { transform-origin: 1008px 317px; }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .fachada { height: calc(190svh - 64px); min-height: 1100px; }
-    :global(.js) .calle { position: sticky; top: 64px; }
+    /* La fachada tapa a la sección siguiente, que sube por detrás y se ve por el hueco de la puerta */
+    :global(.js) .fachada { height: calc(var(--alto-calle) + 130svh); margin-bottom: calc(var(--alto-calle) * -1); background: none; pointer-events: none; }
+    :global(.js) .calle { position: sticky; top: 64px; pointer-events: auto; }
+    :global(.js) .escena { will-change: transform; }
     /* El rótulo parpadea al encenderse, letra a letra */
-    :global([data-momento='pm']) .caja { animation: encender .9s both; }
-    :global([data-momento='pm']) .letras text { animation: letra .3s both; animation-delay: calc(var(--i) * 45ms + .25s); }
+    :global([data-momento='pm']) .caja { animation: encender .9s .45s both; }
+    :global([data-momento='pm']) .letras text { animation: letra .3s both; animation-delay: calc(var(--i) * 45ms + .7s); }
   }
   @keyframes encender { 0% { fill: #6b6257; } 18% { fill: #fff3e6; } 26% { fill: #6b6257; } 44% { fill: #fff3e6; } 52% { fill: #a89b8c; } 100% { fill: #fff3e6; } }
   @keyframes letra { from { fill: #c9a48f; } }
 
   @media (max-width: 760px) {
-    .calle { min-height: 540px; padding-bottom: 56px; }
+    .calle { padding-bottom: 56px; }
     .rotulacion { flex-direction: column; align-items: start; }
     h1 { font-size: clamp(46px, 14.5vw, 96px); }
     .acciones { display: none; }

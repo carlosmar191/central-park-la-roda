@@ -1,7 +1,7 @@
 ---
 import { negocio } from '../data/negocio';
 ---
-<header>
+<header class="cabecera">
   <div class="contenido">
     <a class="marca" href="/">Central Park<span class="solo-lector"> La Roda, inicio</span></a>
     <nav aria-label="Principal">
@@ -34,13 +34,13 @@ import { negocio } from '../data/negocio';
     b.setAttribute('aria-checked', String(leerMomento() === 'pm'));
     document.querySelector('meta[name=theme-color]')!.setAttribute('content', leerMomento() === 'pm' ? '#25281c' : '#4e533d');
   };
-  b.addEventListener('click', () => ponerMomento(leerMomento() === 'am' ? 'pm' : 'am'));
+  b.addEventListener('click', () => ponerMomento(leerMomento() === 'am' ? 'pm' : 'am', { telon: true }));
   document.addEventListener('momento', pintar);
   pintar();
 </script>
 
 <style>
-  header { position: sticky; top: 0; z-index: 10; background: var(--pared); color: var(--hueso); transition: background-color .5s; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--pared); color: var(--hueso); }
   header .contenido { display: flex; align-items: center; gap: 28px; height: 64px; }
   .marca { font: 700 26px/1 var(--titular); text-transform: uppercase; text-decoration: none; margin-right: auto; padding-block: 10px; }
   header nav { display: flex; gap: 28px; }

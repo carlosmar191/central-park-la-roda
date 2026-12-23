@@ -1,0 +1,273 @@
+---
+import { negocio } from '../data/negocio';
+
+// Escenario de 1600 x 640 con muro de sobra a los lados. La puerta y el rótulo quedan en el centro para que el móvil los vea enteros.
+const huecos = [
+  { x: 40, y: 60, w: 510, h: 440 },
+  { x: 730, y: 60, w: 280, h: 510 },
+  { x: 1070, y: 60, w: 490, h: 440 },
+];
+const letras = [...'CENTRAL PARK'];
+
+// Botellas y plantas "al azar", pero siempre iguales entre compilaciones.
+let semilla = 7;
+const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+const tonos = ['#5b2f1c', '#2f3a22', '#7a4a22', '#3c3424', '#6b1f1a', '#8a6a3a'];
+const botellas = [196, 268].flatMap((base) =>
+  Array.from({ length: 84 }, (_, i) => ({
+    x: 14 + i * 19 + azar() * 5, base, alto: 34 + azar() * 18, ancho: 9 + azar() * 4, tono: tonos[Math.floor(azar() * tonos.length)],
+  })),
+);
+// Detrás de los vinilos la estantería queda libre para que se lean.
+const trasVinilo = (x: number) => (x > 48 && x < 262) || (x > 742 && x < 1006);
+const plantas = Array.from({ length: 34 }, (_, i) => ({ x: 20 + i * 48 + azar() * 24, largo: 24 + azar() * 58 }));
+const taburetes = Array.from({ length: 13 }, (_, i) => 78 + i * 122);
+const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
+---
+<section class="fachada" id="fachada">
+  <div class="calle">
+    <div class="contenido rotulacion">
+      <h1><span>Café de día.</span> <span>Cerveza de tarde.</span></h1>
+      <div class="datos">
+        <p>Cafetería en La Roda</p>
+        <p class="estado" id="estado">Todos los días desde las 9:00</p>
+        <p class="acciones">
+          <a class="boton" href="/carta.html">Ver la carta</a>
+          <a class="boton borde" href={negocio.ruta}>Cómo llegar</a>
+        </p>
+      </div>
+    </div>
+
+    <svg class="escena" viewBox="0 0 1600 640" aria-hidden="true">
+      <defs>
+        <pattern id="azulejo" width="18" height="76" patternUnits="userSpaceOnUse" y="430">
+          <rect width="18" height="76" fill="#6b3a2c" /><rect x="1" y="1" width="16" height="74" class="pieza" /><rect x="2" y="2" width="4" height="72" fill="#fff" opacity=".06" />
+        </pattern>
+        <pattern id="blanco" width="30" height="16" patternUnits="userSpaceOnUse">
+          <rect width="30" height="16" class="junta" /><rect x="1" y="1" width="28" height="14" class="baldosa" />
+        </pattern>
+        <pattern id="barra" width="22" height="200" patternUnits="userSpaceOnUse">
+          <rect width="22" height="200" fill="#38452c" /><rect x="0" width="7" height="200" fill="#4d5c3c" /><rect x="18" width="4" height="200" fill="#242d1c" />
+        </pattern>
+        <linearGradient id="noche" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1a0d04" stop-opacity=".82" /><stop offset=".45" stop-color="#5e2d08" stop-opacity=".66" /><stop offset="1" stop-color="#140a04" stop-opacity=".8" />
+        </linearGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75" /><stop offset="1" stop-color="#ffb45a" stop-opacity="0" /></radialGradient>
+        <radialGradient id="resplandor"><stop offset="0" stop-color="#ffe6d2" stop-opacity=".5" /><stop offset="1" stop-color="#ffb89a" stop-opacity="0" /></radialGradient>
+        <linearGradient id="reflejo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a24a" stop-opacity=".55" /><stop offset="1" stop-color="#f2a24a" stop-opacity="0" /></linearGradient>
+        <linearGradient id="cristal" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0" /><stop offset=".42" stop-color="#fff" stop-opacity=".16" /><stop offset=".5" stop-color="#fff" stop-opacity=".03" /><stop offset=".56" stop-color="#fff" stop-opacity=".12" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /></linearGradient>
+        <clipPath id="huecos">{huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} />)}</clipPath>
+      </defs>
+
+      <!-- Interior: un solo bar continuo, visto a través de los tres huecos -->
+      <g clip-path="url(#huecos)">
+        <g id="interior">
+          <rect x="-40" y="40" width="1680" height="540" fill="url(#blanco)" />
+          <rect x="-40" y="40" width="1680" height="54" fill="#2b2a1d" />
+          {[196, 268].map((y) => <rect x="-40" y={y} width="1680" height="8" fill="#3a2614" />)}
+          {botellas.filter((b) => !trasVinilo(b.x)).map((b) => (
+            <g fill={b.tono}>
+              <rect x={b.x} y={b.base - b.alto * 0.68} width={b.ancho} height={b.alto * 0.68} rx="2" />
+              <rect x={b.x + b.ancho / 2 - 1.8} y={b.base - b.alto} width="3.6" height={b.alto * 0.4} />
+              <rect x={b.x + 1} y={b.base - b.alto * 0.4} width={b.ancho - 2} height={b.alto * 0.2} fill="#e8d9bd" opacity=".7" />
+            </g>
+          ))}
+          {plantas.map((p) => ({ ...p, largo: trasVinilo(p.x) ? Math.min(p.largo, 34) : p.largo })).map((p) => (
+            <g class="planta">
+              <path d={`M${p.x} 88q8 ${p.largo / 2} -2 ${p.largo}`} fill="none" stroke="#3f5a2c" stroke-width="2" />
+              {[0.25, 0.5, 0.75, 1].map((t, i) => <ellipse cx={p.x + (i % 2 ? 7 : -6)} cy={88 + p.largo * t} rx="9" ry="4.5" fill={i % 2 ? '#5d7a3e' : '#46622f'} transform={`rotate(${i % 2 ? 30 : -30} ${p.x} ${88 + p.largo * t})`} />)}
+            </g>
+          ))}
+          <!-- Cafetera -->
+          {[300, 1290].map((x) => (
+            <g transform={`translate(${x} 300)`}>
+              <rect width="170" height="62" rx="6" fill="#23241f" /><rect x="6" y="6" width="158" height="16" rx="3" fill="#8d8f86" />
+              <rect x="14" y="62" width="142" height="26" fill="#161712" /><rect x="0" y="88" width="170" height="12" rx="2" fill="#6e7068" />
+              {[38, 86, 134].map((g) => <g><rect x={g - 12} y="42" width="24" height="16" fill="#b9bab1" /><path d={`M${g - 6} 82h12l-2-12h-8z`} fill="#f4eae2" /></g>)}
+              {[20, 46, 72, 98, 124].map((g) => <path d={`M${g} 0h18l-3-14h-12z`} fill="#f4eae2" />)}
+            </g>
+          ))}
+          <!-- Grifos de cerveza -->
+          {[190, 1110].map((x) => (
+            <g transform={`translate(${x} 316)`}>
+              {[0, 30, 60].map((g) => <g><rect x={g} y="14" width="12" height="70" rx="5" fill="#c9a35c" /><rect x={g + 3} y="-18" width="6" height="34" rx="3" fill="#952821" /><rect x={g + 9} y="28" width="16" height="6" rx="3" fill="#a8853f" /></g>)}
+            </g>
+          ))}
+          <rect x="-40" y="400" width="1680" height="14" class="encimera" />
+          <rect x="-40" y="414" width="1680" height="170" fill="url(#barra)" />
+          <rect x="-40" y="414" width="1680" height="12" fill="#000" opacity=".35" />
+          {taburetes.map((x) => (
+            <g>
+              <rect x={x + 22} y="446" width="7" height="130" fill="#15150f" /><rect x={x} y="432" width="51" height="15" rx="5" fill="#b07a3e" /><rect x={x} y="441" width="51" height="6" rx="3" fill="#7d5024" />
+              <rect x={x + 10} y="520" width="31" height="5" fill="#15150f" />
+            </g>
+          ))}
+          <rect x="-40" y="40" width="1680" height="540" fill="url(#noche)" class="solo-pm" />
+          {globos.map((x) => (
+            <g>
+              <circle cx={x} cy="150" r="92" fill="url(#halo)" class="solo-pm" />
+              <rect x={x - 1} y="60" width="2" height="76" fill="#15150f" /><circle cx={x} cy="150" r="17" class="globo" />
+            </g>
+          ))}
+        </g>
+        {huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="url(#cristal)" class="brillo" />)}
+      </g>
+
+      <!-- Muro -->
+      <path class="muro" fill-rule="evenodd" d={`M-1400 -1200H3000V574H-1400Z${huecos.map((h) => `M${h.x} ${h.y}v${h.h}h${h.w}v${-h.h}z`).join('')}`} />
+      <path fill="url(#azulejo)" fill-rule="evenodd" d="M-1400 430H40V500H550V430H730V574H-1400ZM1010 430H1070V500H1560V430H3000V574H1010Z" />
+      <path class="sol" d="M-1150 -1200H-670L660 574H180Z M430 -1200H580L1910 574H1760Z" />
+
+      <g fill="none" stroke="#12120d" stroke-width="12">
+        {huecos.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} />)}
+        <path d="M1315 60V500" stroke-width="8" /><path d="M870 60V570" stroke-width="8" />
+      </g>
+
+      <!-- Vinilos -->
+      <g class="vinilo">
+        {['CAFÉ', 'CERVEZA', 'COMIDA', 'GENTE'].map((t, i) => <text x="66" y={186 + i * 47} font-size="50">{t}</text>)}
+      </g>
+      <g class="vinilo am" data-poner="am">
+        <rect x="738" y="150" width="124" height="190" fill="transparent" stroke="none" />
+        <text x="800" y="208" font-size="50" text-anchor="middle">AM</text>
+        <path class="trazo" d="M762 238h64v32a28 28 0 0 1-28 28h-8a28 28 0 0 1-28-28zM826 246h10a14 14 0 0 1 0 28h-11M750 314h92" />
+      </g>
+
+      <!-- Hoja de la puerta: se abre al bajar -->
+      <g id="hoja">
+        <rect x="874" y="66" width="130" height="502" fill="#fff" opacity=".04" />
+        <g class="vinilo pm" data-poner="pm">
+          <rect x="878" y="150" width="124" height="190" fill="transparent" stroke="none" />
+          <text x="938" y="208" font-size="50" text-anchor="middle">PM</text>
+          <path class="trazo" d="M912 228h52l-6 74a10 10 0 0 1-10 9h-20a10 10 0 0 1-10-9zM914 250h48M938 311v11M918 324h40" />
+        </g>
+        <rect x="874" y="66" width="130" height="502" fill="none" stroke="#12120d" stroke-width="9" />
+        <rect x="885" y="350" width="7" height="110" rx="3" fill="#c9a35c" />
+      </g>
+
+      <!-- Rótulo -->
+      <ellipse cx="640" cy="280" rx="230" ry="400" fill="url(#resplandor)" class="solo-pm encendido" />
+      <path d="M690 44l14 12v500l-14-12z" fill="#0b0b08" opacity=".45" />
+      <rect x="590" y="24" width="100" height="520" rx="4" fill="#12120d" />
+      <rect x="597" y="31" width="86" height="506" rx="2" class="caja" />
+      <g class="letras">
+        {letras.map((l, i) => l !== ' ' && <text x="640" y={76 + i * 41} font-size="46" text-anchor="middle" style={`--i:${i}`}>{l}</text>)}
+      </g>
+
+      <!-- Acera -->
+      <rect x="-1400" y="574" width="4400" height="70" class="acera" />
+      <path d="M730 574h280l30 18H700z" fill="#3a4a30" />
+      <g class="solo-pm">
+        {huecos.map((h) => <rect x={h.x} y="592" width={h.w} height="50" fill="url(#reflejo)" />)}
+        <rect x="597" y="576" width="86" height="64" fill="#ffd9c4" opacity=".28" />
+      </g>
+      <path class="losas" d="M-1400 606H3000M100 574l-40 70M340 574l-26 70M560 574l-14 70M1130 574l22 70M1330 574l34 70M1520 574l46 70" />
+    </svg>
+    <div class="umbral" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import { estado } from '../lib/apertura';
+  import { ponerMomento, type Momento } from '../lib/momento';
+
+  const e = document.getElementById('estado')!;
+  const pintarEstado = () => {
+    const s = estado();
+    e.textContent = s.texto;
+    e.classList.toggle('abierto', s.abierto);
+  };
+  pintarEstado();
+  setInterval(pintarEstado, 60_000);
+
+  // La taza y la copa del cristal también cambian el ambiente. El control accesible está en la cabecera.
+  document.querySelectorAll<SVGGElement>('[data-poner]').forEach((g) =>
+    g.addEventListener('click', () => ponerMomento(g.dataset.poner as Momento)),
+  );
+
+  const seccion = document.getElementById('fachada')!;
+  const escena = seccion.querySelector<SVGSVGElement>('.escena')!;
+  const interior = document.getElementById('interior')!;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Al bajar, la puerta se abre y se entra en el local.
+  let pedido = 0;
+  const entrar = () => {
+    pedido = 0;
+    if (quieto.matches) return;
+    const recorrido = seccion.offsetHeight - innerHeight;
+    const p = recorrido > 0 ? Math.min(1, Math.max(0, scrollY / recorrido)) : 0;
+    seccion.style.setProperty('--p', p.toFixed(4));
+  };
+  const pedir = () => { pedido ||= requestAnimationFrame(entrar); };
+  addEventListener('resize', pedir, { passive: true });
+  pedir();
+  addEventListener('scroll', pedir, { passive: true });
+
+  // Con ratón, el interior se mueve un poco detrás del cristal.
+  if (matchMedia('(hover: hover)').matches) {
+    escena.addEventListener('pointermove', (ev) => {
+      if (!quieto.matches) interior.style.transform = `translateX(${(0.5 - ev.clientX / innerWidth) * 44}px)`;
+    });
+  }
+</script>
+
+<style>
+  .fachada { --p: 0; background: var(--pared); color: var(--hueso); transition: background-color .5s; }
+  .calle { position: relative; display: flex; flex-direction: column; height: calc(100svh - 64px); min-height: 620px; overflow: hidden; }
+  .rotulacion {
+    position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 24px 48px;
+    padding-block: clamp(16px, 4svh, 44px) clamp(16px, 3svh, 32px);
+    opacity: calc(1 - var(--p) * 4);
+  }
+  h1 { font-size: clamp(50px, min(8vw, 14svh), 124px); }
+  h1 span { display: block; }
+  .datos { flex: none; }
+  .datos p { font-weight: 600; }
+  .estado::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #c9a48f; }
+  .estado.abierto::before { background: #a8d672; }
+  .acciones { display: flex; gap: 12px; margin-top: 16px; }
+  .fachada .boton:not(.borde) { background: var(--hueso); color: var(--rojo-rotulo); }
+
+  /* Siempre al alto disponible y centrada: el móvil recorta los lados, una pantalla ancha ve más muro */
+  .escena { flex: 1; min-height: 0; aspect-ratio: 1600 / 640; align-self: center; overflow: visible; display: block; transform-origin: 58.6% 56.25%; transform: scale(calc(1 + var(--p) * var(--p) * 5)); }
+  .muro { fill: var(--pared); transition: fill .5s; }
+  .pieza { fill: color-mix(in srgb, #3d452d, #14150e calc(var(--luz) * 70%)); }
+  .baldosa { fill: #efe6d8; } .junta { fill: #cbbfac; } .encimera { fill: #efe3d3; }
+  .globo { fill: #fbf4ea; }
+  .sol { fill: #ffe9b8; opacity: calc((1 - var(--luz)) * .13); }
+  .acera { fill: color-mix(in srgb, #8f8778, #17150f calc(var(--luz) * 100%)); }
+  .losas { stroke: #0004; stroke-width: 2; fill: none; }
+  .brillo { opacity: calc(1 - var(--luz) * .6); }
+  .solo-pm { opacity: var(--luz); transition: opacity .6s; }
+  #interior { transition: transform .25s ease-out; }
+
+  .vinilo { font-family: var(--titular); font-weight: 700; fill: #b3261c; }
+  .vinilo .trazo { fill: none; stroke: #b3261c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  [data-poner] { cursor: pointer; }
+  .caja { fill: #e2d5c8; }
+  .letras { font-family: var(--titular); font-weight: 700; fill: var(--rojo-rotulo); }
+  :global([data-momento='pm']) .caja { fill: #fff3e6; }
+  :global([data-momento='pm']) .vinilo { fill: var(--rojo-neon); }
+  :global([data-momento='pm']) .vinilo .trazo { stroke: var(--rojo-neon); }
+
+  #hoja { transform-box: view-box; transform-origin: 1008px 0; transform: scaleX(calc(1 - min(var(--p) * 2, 1) * .82)); }
+  .umbral { position: absolute; inset: 0; z-index: 3; background: var(--fondo); opacity: calc((var(--p) - .72) * 3.6); pointer-events: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .fachada { height: calc(190svh - 64px); min-height: 1100px; }
+    :global(.js) .calle { position: sticky; top: 64px; }
+    /* El rótulo parpadea al encenderse, letra a letra */
+    :global([data-momento='pm']) .caja { animation: encender .9s both; }
+    :global([data-momento='pm']) .letras text { animation: letra .3s both; animation-delay: calc(var(--i) * 45ms + .25s); }
+  }
+  @keyframes encender { 0% { fill: #6b6257; } 18% { fill: #fff3e6; } 26% { fill: #6b6257; } 44% { fill: #fff3e6; } 52% { fill: #a89b8c; } 100% { fill: #fff3e6; } }
+  @keyframes letra { from { fill: #c9a48f; } }
+
+  @media (max-width: 760px) {
+    .calle { min-height: 540px; padding-bottom: 56px; }
+    .rotulacion { flex-direction: column; align-items: start; }
+    h1 { font-size: clamp(46px, 14.5vw, 96px); }
+    .acciones { display: none; }
+  }
+</style>

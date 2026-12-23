@@ -138,7 +138,9 @@ En móvil, barra inferior fija con **Carta · Llamar · Cómo llegar**.
 
 ## 6. Tecnología
 
-**Decisión: web a medida con Astro, con el código en este repositorio.** WordPress queda como opción de publicación, no como herramienta de diseño.
+**Decisión de Carlos (23/12/2026): web a medida y sin pagar nada.** Se hace con Astro, con el código en este repositorio. WordPress queda descartado.
+
+**Coste cero en todo:** alojamiento, dirección web, tipografías, librerías, imágenes, mapas y formularios. Se publica con la dirección gratuita del alojamiento (`*.pages.dev`), sin comprar dominio. No propongas servicios de pago ni pruebas que pidan tarjeta.
 
 | | A medida (elegida) | WordPress.com |
 |---|---|---|
@@ -147,13 +149,13 @@ En móvil, barra inferior fija con **Carta · Llamar · Cómo llegar**.
 | Cambiar precios | Editar un archivo o pedírselo a Claude | Panel visual, su gran ventaja |
 | Coste sin dominio | 0 € en un alojamiento estático gratuito | Desde 48 €/año (Personal), dominio del primer año incluido |
 
-El conector de WordPress funciona, pero la cuenta no tiene ningún sitio (23/12/2026). También permite importar una web estática ya hecha, así que empezar a medida no cierra esa puerta. Cambiar a WordPress compensa si el local va a editar la web por su cuenta y a menudo.
+El conector de WordPress funciona, pero la cuenta no tiene ningún sitio (23/12/2026). La tabla queda como registro de por qué se descartó.
 
 - **Astro + TypeScript**, salida estática.
 - **CSS propio** con variables. Los dos modos se cambian con `data-momento="am|pm"` en `<html>`.
 - **GSAP + ScrollTrigger** solo en las secciones que lo necesiten. Lo sencillo, en CSS.
 - **Sin React** ni librerías de componentes mientras no hagan falta. Sin 3D pesado.
-- **Publicación:** Cloudflare Pages. El plan gratuito de Vercel no sirve para la web final: sus [condiciones](https://vercel.com/terms) lo limitan a uso personal o no comercial.
+- **Publicación:** Cloudflare Pages, plan gratuito. El plan gratuito de Vercel no sirve para la web final: sus [condiciones](https://vercel.com/terms) lo limitan a uso personal o no comercial.
 
 ```
 src/
@@ -176,6 +178,11 @@ type Producto = {
   destacado?: boolean; foto?: string;
 };
 ```
+
+### Trabajar con el proyecto
+- `npm install` y después `npm run dev` para verla en local. `npm run check` revisa los tipos.
+- `npm run vista-previa` genera `vista-previa/`, dos páginas sueltas que se abren con doble clic, sin servidor.
+- Carpeta de Carlos: `C:\Users\carlo\OneDrive\Desktop\CENTRAL PARK`. Cada avance se deja ahí y también en GitHub. Está en OneDrive: no guardes en ella `node_modules/` ni `dist/`.
 
 Los componentes leen de `src/data/`. Ningún precio, horario o teléfono se escribe a mano en una página.
 
@@ -208,7 +215,7 @@ Fotos que conviene pedir: fachada de día y de noche, barra, pared de carteles, 
 - Al enseñar un avance, dar enlace o capturas de móvil y escritorio.
 - Textos cortos y con carácter, como los vinilos. Nada de inventar historia, premios, reseñas ni nombres del equipo.
 - El repositorio es público: sin claves, datos personales ni nombres de clientes.
-- Publicar en el dominio final, contratar servicios o escribir al local requiere el sí de Carlos.
+- Publicar la web en abierto o escribir al local requiere el sí de Carlos. No se contrata nada de pago.
 
 ## 10. Pendiente de confirmar
 
@@ -218,6 +225,5 @@ Fotos que conviene pedir: fachada de día y de noche, barra, pared de carteles, 
 - [ ] Horario del viernes y de festivos
 - [ ] Instagram, WhatsApp y correo
 - [ ] Terraza, tostador y venta de café en bolsa
-- [ ] Dominio
-- [ ] Quién actualizará la carta y con qué frecuencia (decide si compensa WordPress)
+- [ ] Quién actualizará la carta y con qué frecuencia
 - [ ] Titular del negocio, para los textos legales

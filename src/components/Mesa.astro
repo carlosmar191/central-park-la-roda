@@ -1,0 +1,169 @@
+---
+import Dibujo from './Dibujo.astro';
+import { euros, hayPreciosDePrueba, producto } from '../data/carta';
+import { momentos } from '../data/momentos';
+import { horaPM } from '../data/negocio';
+
+const sitios = ['uno', 'dos', 'tres'];
+---
+<section class="mesa" id="mesa" data-hora-pm={horaPM}>
+  <svg class="terrazo" aria-hidden="true" width="100%" height="100%">
+    <defs>
+      <pattern id="terrazo" width="180" height="160" patternUnits="userSpaceOnUse">
+        <g class="t1"><path d="M12 20l14-6 8 12-12 8zM96 8l12 4-2 11-13-3zM150 62l16 2-4 12-13-2zM40 96l10-10 9 9-9 10zM112 128l15-4 3 11-14 5z" /></g>
+        <g class="t2"><path d="M60 34l9 3-4 9-9-3zM126 30l12-3 4 9-11 6zM16 64l12 2-1 10-12-2zM88 70l11-5 7 9-11 7zM70 132l12 2-5 11-10-4zM156 112l8 6-6 9-9-6z" /></g>
+        <g class="t3"><path d="M40 8l5 3-3 5-5-3zM76 58l6-2 2 6-6 2zM118 88l7 1-2 6-6-1zM20 126l6-3 4 6-6 3zM140 146l6 1-1 6-6-1zM168 22l5 3-3 5-5-3z" /></g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#terrazo)" />
+  </svg>
+
+  <div class="contenido">
+    <div class="cuadro">
+      <svg viewBox="0 0 600 600" aria-hidden="true">
+        <defs>
+          <clipPath id="tablero"><circle cx="300" cy="300" r="284" /></clipPath>
+          <linearGradient id="madera" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9793f" /><stop offset="1" stop-color="#915724" /></linearGradient>
+        </defs>
+        <circle cx="314" cy="322" r="284" fill="#000" opacity=".28" />
+        <circle cx="300" cy="300" r="292" fill="#23170c" /><circle cx="300" cy="300" r="284" fill="url(#madera)" />
+        <g clip-path="url(#tablero)" fill="none" stroke="#6f3f17" opacity=".4">
+          {Array.from({ length: 19 }, (_, i) => <path d={`M0 ${20 + i * 32}q150 ${i % 2 ? 14 : -12} 300 0t300 ${i % 3 ? -6 : 8}`} stroke-width={i % 4 ? 2 : 4} />)}
+        </g>
+        {momentos.map((m, i) => (
+          <g data-momento-mesa={i} class:list={['servicio', { visible: i === 0 }]}>
+            {m.productos.map((id, n) => <g class={`sitio ${sitios[n]}`} data-dibujo={id}><g class="pieza"><Dibujo id={id} /></g></g>)}
+          </g>
+        ))}
+        <circle cx="300" cy="300" r="284" fill="#1a0a02" class="penumbra" />
+      </svg>
+    </div>
+
+    <div class="lado">
+      <h2>¿A qué hora vienes?</h2>
+      <div class="reloj">
+        <output id="hora" for="selector">10:00</output>
+        <input id="selector" type="range" min="9" max="21" step="0.5" value="10" aria-label="Hora de tu visita" aria-valuetext="10:00" />
+        <div class="marcas" aria-hidden="true"><span>9:00</span><span style={`left:${((horaPM - 9) / 12) * 100}%`}>{horaPM}:00</span><span>21:00</span></div>
+      </div>
+      <div class="paneles">
+        {momentos.map((m, i) => (
+          <div class:list={['panel', { visible: i === 0 }]} data-panel={i}>
+            <h3>{m.titulo}</h3>
+            <p>{m.texto}</p>
+            <ul>
+              {m.productos.map(producto).map((p) => (
+                <li><a href={`/carta.html#${p.id}`} data-producto={p.id}>
+                  <span><strong>{p.nombre}</strong>{p.descripcion && <small>{p.descripcion}</small>}</span><b>{euros(p.precio)}</b>
+                </a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <a class="boton" href="/carta.html">Ver la carta completa</a>
+      {hayPreciosDePrueba && <p class="aviso">Carta de ejemplo: los productos y precios son provisionales.</p>}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { momentos } from '../data/momentos';
+  import { horaPM } from '../data/negocio';
+  import { horaLocal } from '../lib/apertura';
+  import { leerMomento, ponerMomento, type Momento } from '../lib/momento';
+
+  const raiz = document.getElementById('mesa')!;
+  const selector = document.getElementById('selector') as HTMLInputElement;
+  const salida = document.getElementById('hora')!;
+  const min = Number(selector.min), max = Number(selector.max);
+
+  const pintar = () => {
+    const h = Number(selector.value);
+    const texto = `${Math.floor(h)}:${h % 1 ? '30' : '00'}`;
+    const activo = momentos.findLastIndex((m) => h >= m.desde);
+    salida.textContent = texto;
+    selector.setAttribute('aria-valuetext', `${texto}, ${momentos[activo].titulo.toLowerCase()}`);
+    selector.style.setProperty('--avance', `${((h - min) / (max - min)) * 100}%`);
+    raiz.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => p.classList.toggle('visible', Number(p.dataset.panel) === activo));
+    raiz.querySelectorAll<SVGElement>('[data-momento-mesa]').forEach((g) => g.classList.toggle('visible', Number(g.dataset.momentoMesa) === activo));
+  };
+
+  // La hora manda sobre el ambiente, y el interruptor de la cabecera sobre la hora.
+  const encajar = (m: Momento) => {
+    const h = Number(selector.value);
+    if ((h >= horaPM ? 'pm' : 'am') !== m) selector.value = m === 'pm' ? '19' : '10';
+    pintar();
+  };
+  selector.addEventListener('input', () => {
+    ponerMomento(Number(selector.value) >= horaPM ? 'pm' : 'am');
+    pintar();
+  });
+  document.addEventListener('momento', (e) => encajar((e as CustomEvent<Momento>).detail));
+
+  const ahora = horaLocal();
+  if (ahora >= min && ahora <= max) selector.value = String(Math.floor(ahora * 2) / 2);
+  encajar(leerMomento());
+
+  // Señalar un producto de la lista lo levanta en la mesa.
+  raiz.querySelectorAll<HTMLElement>('[data-producto]').forEach((a) => {
+    const dibujos = raiz.querySelectorAll(`[data-dibujo="${a.dataset.producto}"]`);
+    const marcar = (si: boolean) => () => dibujos.forEach((d) => d.classList.toggle('alzado', si));
+    a.addEventListener('pointerenter', marcar(true));
+    a.addEventListener('pointerleave', marcar(false));
+    a.addEventListener('focus', marcar(true));
+    a.addEventListener('blur', marcar(false));
+  });
+</script>
+
+<style>
+  .mesa { position: relative; isolation: isolate; padding-block: clamp(48px, 8vw, 112px); overflow: hidden; }
+  .terrazo { position: absolute; inset: 0; z-index: -1; opacity: .2; }
+  .t1 { fill: var(--terrazo-1); } .t2 { fill: var(--terrazo-2); } .t3 { fill: var(--terrazo-3); }
+  .contenido { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .cuadro svg { display: block; width: 100%; overflow: visible; }
+
+  .sitio { transform-box: view-box; }
+  .uno { transform: translate(330px, 62px); } .dos { transform: translate(64px, 168px) scale(1.3); } .tres { transform: translate(312px, 322px) scale(1.05); }
+  .pieza { transform-box: fill-box; transform-origin: center; transform: scale(.4); opacity: 0; transition: transform .25s, opacity .2s; }
+  .visible .pieza { transform: none; opacity: 1; transition: transform .45s cubic-bezier(.2, 1.4, .4, 1), opacity .2s; }
+  .visible .dos .pieza { transition-delay: .07s; } .visible .tres .pieza { transition-delay: .14s; }
+  .visible .alzado .pieza { transform: scale(1.1) rotate(-3deg); transition-delay: 0s; }
+  .penumbra { opacity: calc(var(--luz) * .24); transition: opacity .5s; pointer-events: none; }
+
+  h2 { font-size: clamp(40px, 5vw, 68px); }
+  #hora { display: block; margin-top: 12px; font: 700 clamp(104px, 15vw, 208px)/.85 var(--titular); color: var(--acento); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  #selector { appearance: none; display: block; width: 100%; height: 48px; margin: 8px 0 0; background: none; cursor: grab; touch-action: pan-y; }
+  #selector:active { cursor: grabbing; }
+  #selector::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--acento) var(--avance, 8%), var(--linea) 0); }
+  #selector::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--acento) var(--avance, 8%), var(--linea) 0); }
+  #selector::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 50%; border: 5px solid var(--acento); background: var(--fondo); }
+  #selector::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--acento); background: var(--fondo); }
+  .marcas { position: relative; display: flex; justify-content: space-between; font-size: 15px; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .marcas span:nth-child(2) { position: absolute; transform: translateX(-50%); }
+
+  /* Los cuatro paneles comparten celda: la página no salta al cambiar de hora */
+  .paneles { display: grid; margin-block: 28px 24px; }
+  .panel { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .2s; }
+  .panel.visible { visibility: visible; opacity: 1; }
+  h3 { font-size: 34px; margin-bottom: 6px; }
+  ul { margin-top: 14px; border-top: 1px solid var(--linea); }
+  li a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding-block: 8px; border-bottom: 1px solid var(--linea); text-decoration: none; }
+  li a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+  strong { display: block; font-weight: 600; font-size: 19px; }
+  small { font-size: 15px; color: var(--suave); }
+  b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mesa .boton { background: var(--boton); }
+  .aviso { margin-top: 14px; font-size: 15px; color: var(--suave); }
+
+  @media (max-width: 900px) {
+    .contenido { grid-template-columns: minmax(0, 1fr); }
+    .cuadro { order: 2; max-width: 520px; width: 100%; margin-inline: auto; }
+    .lado { display: contents; }
+    .lado > * { order: 3; }
+    .lado > h2, .lado > .reloj { order: 1; }
+    .contenido { gap: 20px; }
+    .paneles { margin-block: 4px; }
+    .aviso { margin-top: 0; }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { carta, categorias, euros, hayPreciosDePrueba } from '../data/carta';
+---
+<Base titulo="Carta de Central Park, cafetería en La Roda" descripcion="Cafés, tostadas, bollería, picoteo y bebidas de Central Park La Roda.">
+  <div class="contenido">
+    <h1>La carta</h1>
+    {hayPreciosDePrueba && <p class="aviso">Carta de ejemplo: los productos y precios son provisionales.</p>}
+    <div class="grupos">
+      {categorias.map((c) => (
+        <section>
+          <h2 id={c.id}>{c.nombre}</h2>
+          <ul>
+            {carta.filter((p) => p.categoria === c.id).map((p) => (
+              <li id={p.id}>
+                <div><strong>{p.nombre}</strong>{p.descripcion && <span>{p.descripcion}</span>}</div>
+                <b>{euros(p.precio)}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="aviso">Consulta los alérgenos en barra.</p>
+  </div>
+</Base>
+<style>
+  .contenido { padding-block: clamp(32px, 6vw, 80px); }
+  h1 { font-size: clamp(56px, 11vw, 128px); }
+  .aviso { margin-top: 14px; color: var(--suave); }
+  .grupos { columns: 2; column-gap: clamp(32px, 6vw, 96px); margin-top: 40px; }
+  section { break-inside: avoid; padding-bottom: 40px; }
+  h2 { font-size: 36px; color: var(--acento); margin-bottom: 8px; }
+  li { display: flex; justify-content: space-between; gap: 20px; padding-block: 12px; border-bottom: 1px solid var(--linea); scroll-margin-top: 90px; }
+  li:target { background: color-mix(in srgb, var(--acento) 14%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--acento) 14%, transparent); }
+  strong { font-weight: 600; font-size: 19px; }
+  span { display: block; color: var(--suave); }
+  b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 760px) { .grupos { columns: 1; } }
+</style>

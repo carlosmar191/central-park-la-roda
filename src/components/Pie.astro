@@ -1,0 +1,36 @@
+---
+import { horarioTexto, negocio } from '../data/negocio';
+---
+<footer>
+  <div class="contenido">
+    <p class="titular">Central Park<br />La Roda</p>
+    <div>
+      <h2>Dónde</h2>
+      <p>{negocio.calle}<br />{negocio.localidad}</p>
+      <p><a href={negocio.ruta}>Cómo llegar</a></p>
+    </div>
+    <div>
+      <h2>Cuándo</h2>
+      <dl>
+        {horarioTexto.map((h) => <div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>)}
+      </dl>
+    </div>
+    <div>
+      <h2>Teléfono</h2>
+      <p><a href={negocio.telefonoEnlace}>{negocio.telefono}</a></p>
+      <p>Acceso y aseo adaptados para silla de ruedas.</p>
+    </div>
+  </div>
+</footer>
+<style>
+  footer { background: var(--pared); color: var(--hueso); padding-block: clamp(48px, 7vw, 88px); transition: background-color .5s; }
+  .contenido { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  .titular { font: 700 clamp(40px, 5vw, 64px)/.9 var(--titular); text-transform: uppercase; }
+  h2 { font-size: 24px; margin-bottom: 10px; }
+  a { display: inline-block; padding-block: 9px; font-weight: 600; text-underline-offset: 5px; }
+  dl div { margin-bottom: 8px; }
+  dd { font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { .contenido { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { footer { padding-bottom: 120px; } }
+  @media (max-width: 480px) { .contenido { grid-template-columns: 1fr; } }
+</style>

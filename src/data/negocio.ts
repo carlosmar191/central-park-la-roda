@@ -1,0 +1,35 @@
+// Única fuente de los datos del local. Origen y estado de cada dato: CLAUDE.md, punto 2.
+export const negocio = {
+  nombre: 'Central Park La Roda',
+  calle: 'C. Ramón Menéndez Pidal, 15',
+  localidad: '02630 La Roda, Albacete',
+  telefono: '604 87 31 70',
+  telefonoEnlace: 'tel:+34604873170',
+  ruta: 'https://www.google.com/maps/dir/?api=1&destination=39.2028157,-2.1573741',
+  zona: 'Europe/Madrid',
+};
+
+export type Tramo = { abre: number; cierra: number };
+
+// Índice 0 = domingo. Horas en punto; 24 es medianoche.
+// El viernes hasta las 24:00 está pendiente de confirmar.
+export const horario: Tramo[] = [
+  { abre: 9, cierra: 21 },
+  { abre: 9, cierra: 21 },
+  { abre: 9, cierra: 21 },
+  { abre: 9, cierra: 21 },
+  { abre: 9, cierra: 21 },
+  { abre: 9, cierra: 24 },
+  { abre: 9, cierra: 21 },
+];
+
+// Días con horario distinto: 'AAAA-MM-DD' con su tramo, o null si está cerrado.
+export const festivos: Record<string, Tramo | null> = {};
+
+export const horarioTexto = [
+  { dias: 'Sábado a jueves', horas: '9:00–21:00' },
+  { dias: 'Viernes', horas: '9:00–24:00' },
+];
+
+// Hora a la que la web pasa de AM a PM.
+export const horaPM = 17;

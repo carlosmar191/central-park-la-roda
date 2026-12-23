@@ -1,0 +1,23 @@
+[
+  {"id": "espresso", "nombre": "Espresso", "categoria": "cafe", "momento": ["am"], "precio": 1.6, "precioDePrueba": true, "alergenos": null},
+  {"id": "cortado", "nombre": "Cortado", "categoria": "cafe", "momento": ["am"], "precio": 1.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "flat-white", "nombre": "Flat white", "categoria": "cafe", "momento": ["am"], "precio": 2.6, "precioDePrueba": true, "alergenos": null},
+  {"id": "cappuccino", "nombre": "Cappuccino", "descripcion": "Con cacao", "categoria": "cafe", "momento": ["am"], "precio": 2.6, "precioDePrueba": true, "alergenos": null},
+  {"id": "latte", "nombre": "Latte", "categoria": "cafe", "momento": ["am"], "precio": 2.5, "precioDePrueba": true, "alergenos": null},
+  {"id": "cold-brew", "nombre": "Cold brew", "categoria": "cafe", "momento": ["am"], "precio": 3.2, "precioDePrueba": true, "alergenos": null},
+  {"id": "top-nox", "nombre": "Top Nox", "descripcion": "Salmón, crema de queso, rúcula y sésamo", "categoria": "tostadas", "momento": ["am"], "precio": 7.5, "precioDePrueba": true, "alergenos": null},
+  {"id": "aguacate-huevo", "nombre": "Tostada de aguacate", "descripcion": "Con huevo frito y beicon", "categoria": "tostadas", "momento": ["am"], "precio": 7.0, "precioDePrueba": true, "alergenos": null},
+  {"id": "tomate-aceite", "nombre": "Tostada con tomate", "descripcion": "Con aceite de oliva", "categoria": "tostadas", "momento": ["am"], "precio": 2.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "cruasan", "nombre": "Cruasán", "categoria": "dulces", "momento": ["am"], "precio": 1.9, "precioDePrueba": true, "alergenos": null},
+  {"id": "cruasan-pistacho", "nombre": "Cruasán de pistacho", "descripcion": "Con crema de pistacho", "categoria": "dulces", "momento": ["am"], "precio": 3.5, "precioDePrueba": true, "alergenos": null},
+  {"id": "muffin", "nombre": "Muffin de chocolate", "categoria": "dulces", "momento": ["am", "pm"], "precio": 2.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "brownie", "nombre": "Brownie", "descripcion": "Con chocolate y frutos secos", "categoria": "dulces", "momento": ["am", "pm"], "precio": 3.9, "precioDePrueba": true, "alergenos": null},
+  {"id": "empanadillas", "nombre": "Empanadillas", "categoria": "picoteo", "momento": ["pm"], "precio": 4.5, "precioDePrueba": true, "alergenos": null},
+  {"id": "ensaladilla", "nombre": "Ensaladilla", "categoria": "picoteo", "momento": ["pm"], "precio": 5.0, "precioDePrueba": true, "alergenos": null},
+  {"id": "sandwich", "nombre": "Sándwich de la casa", "categoria": "picoteo", "momento": ["pm"], "precio": 5.9, "precioDePrueba": true, "alergenos": null},
+  {"id": "cana", "nombre": "Caña", "categoria": "bebidas", "momento": ["pm"], "precio": 1.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "cerveza-botella", "nombre": "Cerveza en botella", "categoria": "bebidas", "momento": ["pm"], "precio": 2.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "vino", "nombre": "Copa de vino", "categoria": "bebidas", "momento": ["pm"], "precio": 2.8, "precioDePrueba": true, "alergenos": null},
+  {"id": "refresco", "nombre": "Refresco", "categoria": "bebidas", "momento": ["am", "pm"], "precio": 2.2, "precioDePrueba": true, "alergenos": null},
+  {"id": "cafe-grano", "nombre": "Café en grano", "descripcion": "Bolsa para casa", "categoria": "para-casa", "momento": ["am", "pm"], "precio": 12.0, "precioDePrueba": true, "alergenos": null}
+]

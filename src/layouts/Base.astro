@@ -1,0 +1,38 @@
+---
+import '../styles/tokens.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import { hayPreciosDePrueba } from '../data/carta';
+import { horaPM, negocio } from '../data/negocio';
+
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+---
+<!doctype html>
+<html lang="es" data-momento="am">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {hayPreciosDePrueba && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#4e533d" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' width='14' height='32' rx='2' fill='%23952821'/%3E%3Cpath d='M13 7h6v4h-6zm0 7h6v4h-6zm0 7h6v4h-6z' fill='%23f4eae2'/%3E%3C/svg%3E" />
+    <script is:inline define:vars={{ horaPM, zona: negocio.zona }}>
+      // Antes de pintar: elección guardada o, si no hay, la hora de La Roda.
+      let m = null;
+      try { m = localStorage.getItem('momento'); } catch {}
+      if (m !== 'am' && m !== 'pm') {
+        const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+        m = h >= horaPM || h < 6 ? 'pm' : 'am';
+      }
+      document.documentElement.dataset.momento = m;
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <Cabecera />
+    <main><slot /></main>
+    <Pie />
+  </body>
+</html>

@@ -15,8 +15,8 @@ export const negocio = {
 
 export type Tramo = { abre: number; cierra: number };
 
-// Índice 0 = domingo. Horas en punto; 24 es medianoche.
-// El viernes hasta las 24:00 está pendiente de confirmar.
+// Índice 0 = domingo. Horas en punto; 24 es medianoche y se muestra como 00:00.
+// El viernes hasta medianoche está pendiente de confirmar.
 export const horario: Tramo[] = [
   { abre: 9, cierra: 21 },
   { abre: 9, cierra: 21 },
@@ -32,7 +32,7 @@ export const festivos: Record<string, Tramo | null> = {};
 
 export const horarioTexto = [
   { dias: 'Sábado a jueves', horas: '9:00–21:00', indices: [6, 0, 1, 2, 3, 4] },
-  { dias: 'Viernes', horas: '9:00–24:00', indices: [5] },
+  { dias: 'Viernes', horas: '9:00–00:00', indices: [5] },
 ];
 
 // Días en los que el horario habitual puede no valer: la web pide confirmar por teléfono

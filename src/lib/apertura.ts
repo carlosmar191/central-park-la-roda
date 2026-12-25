@@ -36,7 +36,7 @@ export function estado(fecha = new Date()): { abierto: boolean; texto: string } 
   if (dudoso(clave)) return { abierto: false, texto: `Hoy el horario puede cambiar, llama al ${negocio.telefono.replaceAll(' ', '\u00a0')}` };
   const hoy = tramo(clave);
   if (hoy && hora >= hoy.abre && hora < hoy.cierra) {
-    return { abierto: true, texto: `Abierto ahora, hasta las ${hoy.cierra}:00` };
+    return { abierto: true, texto: `Abierto ahora, hasta las ${hoy.cierra === 24 ? '00' : hoy.cierra}:00` };
   }
   if (hoy && hora < hoy.abre) return { abierto: false, texto: `Cerrado, abre hoy a las ${hoy.abre}:00` };
   for (let n = 1; n <= 7; n++) {

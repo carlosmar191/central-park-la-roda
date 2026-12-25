@@ -26,7 +26,7 @@ Fuente de los datos ✅: [ficha de Google Maps](https://www.google.com/maps/sear
 | Coordenadas | 39.2028157, -2.1573741 | ✅ |
 | Teléfono | 604 87 31 70 (`tel:+34604873170`) | ✅ |
 | Horario de sábado a jueves | 9:00–21:00 | ✅ |
-| Horario del viernes | 9:00–24:00. Se vio en la semana de Navidad, con aviso de posible cambio | Confirmar |
+| Horario del viernes | 9:00–00:00. Se vio en la semana de Navidad, con aviso de posible cambio | Confirmar |
 | Valoración | 5,0 con 21 reseñas. Cambia: no la fijes en el diseño sin fecha | ✅ |
 | Accesibilidad | Acceso y aseo adaptados para silla de ruedas | ✅ |
 | Gasto por persona | 1–10 € en la mayoría de reseñas visibles, 10–20 € en una | ✅ |

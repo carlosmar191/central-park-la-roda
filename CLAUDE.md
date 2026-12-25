@@ -90,7 +90,7 @@ Una portada larga y una página de carta.
 | 3. Favoritos | 5 productos en grande (`destacado` en `carta.json`) | Arrastrar o deslizar, con botones y teclado |
 | 4. La pared | Láminas ilustradas propias en marcos negros; se cambian por fotos del local cuando haya | Pulsar un cuadro lo descuelga y amplía |
 | 5. El café | Origen, tostador y bolsas para casa | Selector sencillo: suave/intenso, con leche/solo |
-| 6. Reseñas | Nota media de Google con su fecha y enlace a la ficha | Ninguna: se leen en Google |
+| 6. Reseñas | Nota media de Google, enlace a la ficha y opiniones en vivo cuando se conecte Featurable | Deslizar, con botones y teclado |
 | 7. Visítanos | Horario, mapa, teléfono, accesibilidad | Ruta en Maps; el mapa carga al pulsarlo |
 | `/aviso-legal`, `/privacidad`, `/cookies` | Textos legales, enlazados desde el pie | Botón que borra la preferencia guardada |
 | `/carta` | Carta completa con precios y alérgenos | Categorías fijas, buscador y filtro mañana/tarde. Los de dieta y alérgeno, cuando haya datos |
@@ -216,7 +216,11 @@ Fotos que conviene pedir: fachada de día y de noche, barra, pared de carteles, 
 - `npm run publicable` es la única forma de compilar para publicar: falla mientras falten datos del titular, IVA, recargos, horario del viernes, precios reales o alérgenos.
 
 ### Reglas legales (los 20 puntos que pidió Carlos el 25/12/2026)
-- **Reseñas:** solo la nota y el total, con fecha, y el enlace a Google. No se copian textos ni nombres: Google no permite guardarlos y son de quien los escribe. Nunca se inventan, se filtran ni se piden a cambio de algo. Sin `aggregateRating` en el JSON-LD.
+- **Reseñas:** Carlos eligió Featurable, plan gratuito (25/12/2026). Se activa poniendo el ID del widget en `featurable` de `src/data/resenas.ts`; con él, las opiniones se cargan en vivo y los textos legales se adaptan solos. Mientras sea `null` o si falla, salen la nota con su fecha y el enlace a Google.
+  - Las reseñas de ejemplo de Featurable no se muestran nunca. El plan gratuito exige "Powered by Featurable" y el widget no debe filtrar por nota.
+  - Antes de publicar: sus [condiciones](https://featurable.com/terms) (5.1) hablan de uso "personal, no comercial" aunque se venden para negocios. Pedirles confirmación por escrito.
+  - Los textos no se copian al repositorio: Google no permite guardarlos y son de quien los escribe.
+  - Nunca se inventan, se filtran ni se piden a cambio de algo. Sin `aggregateRating` en el JSON-LD.
 - **Datos:** la web no recoge ninguno. Si algún día hay formulario, boletín, reservas o estadísticas, hay que revisar antes privacidad, cookies, casillas sin premarcar y baja en los correos.
 - **Cookies:** ninguna propia. Solo `localStorage.momento`, y solo si se pulsa el interruptor, la taza o la copa. Google Maps carga al pulsarlo. Al publicar, comprobar que Cloudflare no añade cookies ni analítica.
 - **Venta online:** no hay, por eso no hay política de devoluciones propia ni cargos ocultos. Si la hay, cambia todo este apartado.

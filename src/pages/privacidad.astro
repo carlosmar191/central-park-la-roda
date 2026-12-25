@@ -1,5 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
+import { resenas } from '../data/resenas';
 import Titular from '../components/Titular.astro';
 ---
 <Legal titulo="Privacidad" descripcion="Qué datos trata esta web, para qué y cómo ejercer tus derechos.">
@@ -13,11 +14,12 @@ import Titular from '../components/Titular.astro';
     <li><strong>Al visitar la web:</strong> el proveedor de alojamiento, Cloudflare, recibe tu dirección IP y datos técnicos de la conexión para poder enviarte la página y protegerla de ataques. La base legal es nuestro interés legítimo en que la web funcione y sea segura.</li>
     <li><strong>Si nos llamas:</strong> usamos tu número y lo que nos cuentes solo para atenderte.</li>
     <li><strong>Si abres el mapa o un enlace a Google:</strong> Google recibe tu dirección IP y trata tus datos según su <a href="https://policies.google.com/privacy?hl=es">política de privacidad</a>. El mapa solo se carga si lo pides, con tu consentimiento, y puedes quitarlo cuando quieras.</li>
+    {resenas.featurable && <li><strong>Al acercarte a las reseñas de la portada:</strong> la web las pide a Featurable (RSC Solutions LLC, Estados Unidos), que recibe tu dirección IP y datos técnicos de la conexión para poder enviarlas. La base legal es nuestro interés legítimo en enseñar las opiniones públicas del local. Featurable declara que no usa cookies ni rastrea a quien visita la web: <a href="https://featurable.com/privacy">su política de privacidad</a>.</li>}
     <li><strong>El buscador de la carta</strong> funciona dentro de tu navegador. Lo que escribes no se envía a nadie.</li>
   </ul>
 
   <h2>Con quién se comparten</h2>
-  <p>Con nadie más que Cloudflare, que trabaja por encargo nuestro, salvo que lo exija la ley. No vendemos datos ni tomamos decisiones automáticas con ellos. Cloudflare y Google son empresas de Estados Unidos. Cloudflare declara estar adherida al Marco de Privacidad de Datos UE-EE. UU. y lo explica en su <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">acuerdo de tratamiento de datos</a>.</p>
+  <p>Con nadie más que Cloudflare{resenas.featurable && ' y Featurable'}, por encargo nuestro, salvo que lo exija la ley. No vendemos datos ni tomamos decisiones automáticas con ellos. Cloudflare{resenas.featurable && ', Featurable'} y Google son empresas de Estados Unidos. Cloudflare declara estar adherida al Marco de Privacidad de Datos UE-EE. UU. y lo explica en su <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">acuerdo de tratamiento de datos</a>.{resenas.featurable && ' Featurable declara que protege las transferencias con las cláusulas contractuales tipo de la UE.'}</p>
 
   <h2>Cuánto tiempo se guardan</h2>
   <p>Nosotros no guardamos un registro de visitas. Cloudflare conserva los datos técnicos el tiempo que indica su <a href="https://www.cloudflare.com/privacypolicy/">política de privacidad</a>.</p>

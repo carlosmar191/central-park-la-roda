@@ -6,24 +6,139 @@ const nota = resenas.nota.toLocaleString('es-ES', { minimumFractionDigits: 1 });
 ---
 <section class="resenas" aria-labelledby="t-resenas">
   <div class="contenido">
-    <p class="nota"><span class="solo-lector">Nota media en Google: </span>{nota}<small> de 5</small></p>
+    <p class="nota"><span class="solo-lector">Nota media en Google: </span><span id="nota-google">{nota}</span><small> de 5</small></p>
     <div>
       <h2 id="t-resenas">Lo dicen en Google</h2>
-      <p>Nota media de {resenas.total} reseñas en Google Maps, vista el {resenas.fecha}. Puede haber cambiado.</p>
+      <p id="total-google">Nota media de {resenas.total} reseñas en Google Maps, vista el {resenas.fecha}. Puede haber cambiado.</p>
       <p><a class="boton" href={negocio.ficha}>Leer las reseñas en Google</a></p>
       <p class="origen">Las escriben usuarios de Google. No las elegimos ni comprobamos que sean de clientes, y Google avisa de que tampoco las verifica.</p>
     </div>
   </div>
+  {resenas.featurable && (
+    <div class="opiniones" data-widget={resenas.featurable} hidden>
+      <div class="contenido barra-opiniones">
+        <p>De la más nueva a la más antigua, sin filtrar por nota.</p>
+        <div class="flechas">
+          <button type="button" data-ir="-1" aria-label="Reseñas anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg></button>
+          <button type="button" data-ir="1" aria-label="Reseñas siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button>
+        </div>
+      </div>
+      <ul tabindex="0" aria-label="Reseñas de Google, desliza para ver más"></ul>
+      <p class="contenido"><a href="https://featurable.com/">Powered by Featurable</a></p>
+      <template>
+        <li>
+          <p class="estrellas"><span aria-hidden="true"></span><span class="solo-lector"></span></p>
+          <p class="texto"></p>
+          <p class="autor"><b></b><time></time></p>
+          <a>Ver en Google</a>
+        </li>
+      </template>
+    </div>
+  )}
 </section>
+<script>
+  type Opinion = {
+    author?: { name?: string | null } | null;
+    text?: string | null; originalText?: string | null;
+    rating?: { value: number; max: number } | null;
+    publishedAt: string; url?: string | null;
+  };
+  type Respuesta = {
+    success: boolean;
+    widget?: { isExampleReviews?: boolean; gbpLocationSummary?: { reviewsCount: number; rating: number } | null; reviews: Opinion[] };
+  };
+
+  const caja = document.querySelector<HTMLElement>('.opiniones');
+  if (caja) {
+    // Se piden al acercarse. Si algo falla, se queda la nota con su fecha y el enlace a Google.
+    const vigia = new IntersectionObserver((e) => {
+      if (!e.some((x) => x.isIntersecting)) return;
+      vigia.disconnect();
+      cargar(caja).catch(() => { caja.hidden = true; });
+    }, { rootMargin: '800px' });
+    vigia.observe(caja.parentElement!);
+  }
+
+  async function cargar(caja: HTMLElement) {
+    const r = await fetch(`https://api.featurable.com/v2/widgets/${caja.dataset.widget}`, {
+      credentials: 'omit', referrerPolicy: 'strict-origin', signal: AbortSignal.timeout(8000),
+    });
+    const { success, widget } = await r.json() as Respuesta;
+    // Featurable devuelve reseñas inventadas mientras el widget no está conectado: nunca se enseñan.
+    if (!success || !widget?.reviews.length || widget.isExampleReviews !== false) return;
+
+    const lista = caja.querySelector('ul')!;
+    const molde = caja.querySelector('template')!;
+    const orden = [...widget.reviews].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+    for (const o of orden) {
+      const li = molde.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const [dibujo, leido] = li.querySelectorAll<HTMLElement>('.estrellas span');
+      if (o.rating) {
+        dibujo.textContent = '★'.repeat(o.rating.value) + '☆'.repeat(Math.max(0, o.rating.max - o.rating.value));
+        leido.textContent = `${o.rating.value} de ${o.rating.max} estrellas`;
+      }
+      li.querySelector('.texto')!.textContent = o.originalText || o.text || '';
+      li.querySelector('b')!.textContent = o.author?.name || 'Usuario de Google';
+      const fecha = li.querySelector('time')!;
+      fecha.dateTime = o.publishedAt.slice(0, 10);
+      fecha.textContent = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(o.publishedAt));
+      const enlace = li.querySelector('a')!;
+      if (o.url?.startsWith('https://')) enlace.href = o.url; else enlace.remove();
+      lista.append(li);
+    }
+    const google = widget.gbpLocationSummary;
+    if (google) {
+      document.getElementById('nota-google')!.textContent = google.rating.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      document.getElementById('total-google')!.textContent = `Nota media de ${google.reviewsCount} reseñas en Google Maps. Aquí puedes leer ${orden.length}.`;
+    }
+    caja.hidden = false;
+
+    const suave = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
+    const mover = (n: number) => lista.scrollBy({ left: n * (lista.firstElementChild!.clientWidth + 24), behavior: suave() });
+    const botones = [...caja.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    botones.forEach((b) => b.addEventListener('click', () => mover(Number(b.dataset.ir))));
+    lista.addEventListener('keydown', (e) => {
+      if (e.target !== lista || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      mover(e.key === 'ArrowRight' ? 1 : -1);
+    });
+    const extremos = () => {
+      botones[0].disabled = lista.scrollLeft < 4;
+      botones[1].disabled = lista.scrollLeft > lista.scrollWidth - lista.clientWidth - 4;
+    };
+    lista.addEventListener('scroll', extremos, { passive: true });
+    new ResizeObserver(extremos).observe(lista);
+  }
+</script>
 <style>
   .resenas { padding-block: clamp(48px, 7vw, 96px); }
-  .resenas .contenido { border-top: 2px solid var(--linea); padding-top: clamp(48px, 7vw, 96px); }
-  .contenido { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(32px, 8vw, 128px); align-items: center; }
+  .resenas > .contenido { border-top: 2px solid var(--linea); padding-top: clamp(48px, 7vw, 96px); }
+  .resenas > .contenido { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(32px, 8vw, 128px); align-items: center; }
   .nota { font: 700 clamp(160px, 26vw, 360px)/.78 var(--titular); letter-spacing: -.03em; color: var(--acento); }
   :global([data-momento='pm']) .nota { color: var(--ambar); }
   .nota small { font-size: clamp(28px, 3vw, 44px); letter-spacing: 0; color: var(--sobre-fondo); }
   h2 { font-size: clamp(44px, 6vw, 84px); margin-bottom: 14px; }
   .boton { margin-block: 20px; }
   .origen { max-width: 58ch; }
-  @media (max-width: 760px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
+  .opiniones { margin-top: clamp(32px, 5vw, 64px); }
+  .barra-opiniones { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .flechas { display: flex; gap: 10px; }
+  button { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid currentColor; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: opacity .2s; }
+  button:disabled { opacity: .35; cursor: default; }
+  button svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  ul {
+    --borde: max(clamp(16px, 5vw, 64px), (100vw - 1240px) / 2);
+    position: relative; display: flex; gap: 24px; margin-block: 12px; padding: 12px var(--borde);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--borde); scrollbar-width: none;
+  }
+  ul::-webkit-scrollbar { display: none; }
+  /* Las tarjetas las crea el script, sin el atributo de estilos de Astro */
+  ul :global(li) { position: relative; flex: 0 0 min(400px, 82%); display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 2px solid var(--sobre-fondo); scroll-snap-align: start; }
+  ul :global(.estrellas) { font-size: 24px; line-height: 1; letter-spacing: 2px; color: var(--acento); }
+  ul :global(.texto) { font-size: 19px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; line-clamp: 9; overflow: hidden; }
+  ul :global(.texto:empty) { display: none; }
+  ul :global(.autor) { display: flex; justify-content: space-between; gap: 16px; margin-top: auto; }
+  ul :global(time) { color: var(--suave); white-space: nowrap; }
+  ul :global(li a) { align-self: start; padding-block: 10px; }
+  @media (max-width: 760px) { .resenas > .contenido { grid-template-columns: minmax(0, 1fr); } }
 </style>

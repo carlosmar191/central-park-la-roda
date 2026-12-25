@@ -1,5 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
+import { resenas } from '../data/resenas';
 import Titular from '../components/Titular.astro';
 ---
 <Legal titulo="Aviso legal" descripcion="Quién está detrás de esta web y con qué condiciones se usa.">
@@ -16,7 +17,9 @@ import Titular from '../components/Titular.astro';
   <p>Aquí no se vende nada a distancia, así que no hay pedidos online que devolver. Si algo de lo que tomas en el local no está bien, dínoslo allí mismo. Esto no limita tus derechos como consumidor.</p>
 
   <h2>Reseñas</h2>
-  <p>La nota que mostramos es la de nuestra ficha de Google Maps en la fecha indicada. Las opiniones se leen en Google. No las elegimos, y no comprobamos que quien las escribe haya sido cliente.</p>
+  <p>{resenas.featurable
+    ? 'La nota y las opiniones vienen de nuestra ficha de Google Maps a través de Featurable. Se muestran de la más nueva a la más antigua, y en Google puedes leerlas todas.'
+    : 'La nota que mostramos es la de nuestra ficha de Google Maps en la fecha indicada. Las opiniones se leen en Google.'} No las elegimos, y no comprobamos que quien las escribe haya sido cliente.</p>
 
   <h2>Textos, dibujos y tipografías</h2>
   <p>Las ilustraciones y los textos se han creado para esta web. No los reutilices sin permiso.</p>

@@ -20,8 +20,9 @@ import { horarioTexto, negocio } from '../data/negocio';
       <p>Acceso y aseo adaptados para silla de ruedas.</p>
     </div>
     <div class="mapa" data-mapa={negocio.mapa}>
-      <button type="button" class="boton borde">Ver el mapa aquí</button>
-      <p>Al abrirlo se carga Google Maps, que puede usar sus propias cookies.</p>
+      <button type="button" class="boton borde" data-abrir>Ver el mapa aquí</button>
+      <p>Al pulsar se carga Google Maps, que recibe tu dirección IP y puede usar sus cookies. Si no quieres, usa «Cómo llegar» o la dirección. <a href="/cookies.html">Más sobre las cookies</a></p>
+      <button type="button" class="boton borde" data-cerrar hidden>Quitar el mapa</button>
     </div>
   </div>
 </section>
@@ -33,14 +34,23 @@ import { horarioTexto, negocio } from '../data/negocio';
   document.getElementById('estado-visita')!.textContent = estado().texto;
 
   const mapa = document.querySelector<HTMLElement>('[data-mapa]')!;
-  mapa.querySelector('button')!.addEventListener('click', () => {
+  const abrir = mapa.querySelector<HTMLButtonElement>('[data-abrir]')!;
+  const cerrar = mapa.querySelector<HTMLButtonElement>('[data-cerrar]')!;
+  abrir.addEventListener('click', () => {
     const marco = document.createElement('iframe');
     marco.src = mapa.dataset.mapa!;
     marco.title = 'Mapa de Central Park La Roda';
     marco.referrerPolicy = 'no-referrer-when-downgrade';
-    mapa.classList.add('abierto');
-    mapa.replaceChildren(marco);
-    marco.focus();
+    mapa.prepend(marco);
+    abrir.hidden = true;
+    cerrar.hidden = false;
+    cerrar.focus();
+  });
+  cerrar.addEventListener('click', () => {
+    mapa.querySelector('iframe')?.remove();
+    abrir.hidden = false;
+    cerrar.hidden = true;
+    abrir.focus();
   });
 </script>
 
@@ -58,6 +68,8 @@ import { horarioTexto, negocio } from '../data/negocio';
   .estado { font-weight: 600; margin-block: 8px 4px; }
   .mapa { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 28px; border-top: 1px solid #f4eae24d; }
   .mapa :global(iframe) { width: 100%; height: min(60svh, 480px); border: 0; }
+  .mapa p { flex: 1 1 320px; max-width: 68ch; }
+  .mapa [hidden] { display: none; }
   .mapa .boton { background: none; color: inherit; border: 0; cursor: pointer; }
   @media (max-width: 760px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,4 +1,4 @@
-import { festivos, horario, negocio, type Tramo } from '../data/negocio';
+import { diasDudosos, festivos, horario, negocio, type Tramo, viernesSanto } from '../data/negocio';
 
 const dia = 86_400_000;
 
@@ -25,10 +25,15 @@ function tramo(clave: string): Tramo | null {
 /** Día de la semana en La Roda. 0 = domingo. */
 export const diaLocal = (fecha = new Date()) => masDias(enLaRoda(fecha).clave, 0).getUTCDay();
 
+/** Festivo o víspera sin horario confirmado por el local. */
+const dudoso = (clave: string) =>
+  !(clave in festivos) && (diasDudosos.includes(clave.slice(5)) || viernesSanto.includes(clave));
+
 export const horaLocal = (fecha = new Date()) => enLaRoda(fecha).hora;
 
 export function estado(fecha = new Date()): { abierto: boolean; texto: string } {
   const { clave, hora } = enLaRoda(fecha);
+  if (dudoso(clave)) return { abierto: false, texto: `Hoy el horario puede cambiar, llama al ${negocio.telefono.replaceAll(' ', '\u00a0')}` };
   const hoy = tramo(clave);
   if (hoy && hora >= hoy.abre && hora < hoy.cierra) {
     return { abierto: true, texto: `Abierto ahora, hasta las ${hoy.cierra}:00` };
@@ -38,6 +43,7 @@ export function estado(fecha = new Date()): { abierto: boolean; texto: string } 
     const f = masDias(clave, n);
     const t = tramo(f.toISOString().slice(0, 10));
     if (!t) continue;
+    if (dudoso(f.toISOString().slice(0, 10))) return { abierto: false, texto: `Cerrado, llama para confirmar cuándo abre` };
     const cuando = n === 1 ? 'mañana' : `el ${new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' }).format(f)}`;
     return { abierto: false, texto: `Cerrado, abre ${cuando} a las ${t.abre}:00` };
   }

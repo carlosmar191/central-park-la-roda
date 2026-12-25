@@ -1,5 +1,5 @@
 // Convierte dist/ en vista-previa/: páginas sueltas que se abren con doble clic, sin servidor.
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { rolldown } from 'rolldown';
 
@@ -33,8 +33,9 @@ for (const pagina of (await readdir(origen)).filter((f) => f.endsWith('.html')))
   for (const f of fuentes) {
     html = html.replaceAll(f, `data:font/woff2;base64,${(await readFile(path.join(origen, f))).toString('base64')}`);
   }
-  html = html.replaceAll('href="/carta.html', 'href="carta.html').replaceAll('href="/"', 'href="index.html"');
+  html = html.replace(/href="\/([\w/-]+\.(?:html|txt))/g, 'href="$1').replaceAll('href="/"', 'href="index.html"');
   if (html.includes('/_astro/')) throw new Error(`${pagina} todavía depende de archivos externos`);
   await writeFile(path.join(destino, pagina), html);
 }
+await cp(path.join(origen, 'licencias'), path.join(destino, 'licencias'), { recursive: true });
 console.log(`Vista previa lista en ${destino}`);

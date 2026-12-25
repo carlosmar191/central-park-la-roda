@@ -1,0 +1,15 @@
+---
+import { legal } from '../data/legal';
+import { negocio } from '../data/negocio';
+const filas = [
+  ['Titular', legal.titular], ['NIF', legal.nif], ['Domicilio', legal.domicilio], ['Correo', legal.correo],
+  ['Registro', legal.registro],
+] as const;
+---
+<dl>
+  <div><dt>Local</dt><dd>{negocio.nombre}, {negocio.calle}, {negocio.localidad}</dd></div>
+  <div><dt>Teléfono</dt><dd><a href={negocio.telefonoEnlace}>{negocio.telefono}</a></dd></div>
+  {filas.filter(([, v]) => v !== '').map(([k, v]) => (
+    <div><dt>{k}</dt><dd>{v ? (k === 'Correo' ? <a href={`mailto:${v}`}>{v}</a> : v) : <span class="pendiente">Pendiente de que lo facilite el local</span>}</dd></div>
+  ))}
+</dl>

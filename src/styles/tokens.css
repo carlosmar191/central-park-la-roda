@@ -73,7 +73,10 @@ ul { padding: 0; list-style: none; }
 h1, h2, h3 { font-family: var(--titular); font-weight: 700; line-height: .95; text-transform: uppercase; text-wrap: balance; }
 a { color: inherit; }
 button, input { font: inherit; }
-:focus-visible { outline: 3px solid var(--ambar); outline-offset: 3px; }
+/* Anillo de dos tonos: se ve sobre cualquier fondo de la web */
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; box-shadow: 0 0 0 6px var(--hueso) !important; }
+.saltar { position: fixed; top: 8px; left: 16px; z-index: 20; transform: translateY(-200%); }
+.saltar:focus { transform: none; }
 .contenido { width: min(1240px, 100% - 2 * clamp(16px, 5vw, 64px)); margin-inline: auto; }
 .boton {
   display: inline-flex; align-items: center; justify-content: center;

@@ -47,8 +47,9 @@ const ficha = {
     </script>
   </head>
   <body>
+    <a class="boton saltar" href="#contenido">Saltar al contenido</a>
     <Cabecera />
-    <main><slot /></main>
+    <main id="contenido" tabindex="-1"><slot /></main>
     <Pie />
   </body>
 </html>

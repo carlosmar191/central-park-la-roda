@@ -6,6 +6,7 @@ import { horarioTexto, negocio } from '../data/negocio';
     <p class="titular">Central Park</p>
     <p>{negocio.calle}, {negocio.localidad}<br />{horarioTexto.map((h) => `${h.dias}, ${h.horas}`).join(' · ')}</p>
     <p><a href="/carta.html">Carta</a><a href={negocio.telefonoEnlace}>{negocio.telefono}</a><a href={negocio.ruta}>Cómo llegar</a></p>
+    <nav aria-label="Información legal"><a href="/aviso-legal.html">Aviso legal</a><a href="/privacidad.html">Privacidad</a><a href="/cookies.html">Cookies</a></nav>
   </div>
 </footer>
 <style>

@@ -1,5 +1,5 @@
 ---
-import { euros, producto } from '../data/carta';
+import { euros, hayPreciosDePrueba, producto } from '../data/carta';
 import { mezclas } from '../data/cafes';
 
 const opciones = Object.entries(mezclas).map(([clave, m]) => ({ clave, m, p: producto(m.producto) }));
@@ -36,6 +36,7 @@ const grano = producto('cafe-grano');
         </div>
       ))}
       <p class="casa">¿Te lo llevas a casa? También hay <a href={`/carta.html#${grano.id}`}>café en bolsa</a>.</p>
+      {hayPreciosDePrueba && <p>Productos y precios de ejemplo.</p>}
     </div>
   </div>
 </section>
@@ -67,7 +68,7 @@ const grano = producto('cafe-grano');
   label span { display: grid; place-items: center; min-height: 52px; border: 2px solid var(--sobre-fondo); font-weight: 600; }
   label:first-of-type span { border-right: 0; border-radius: 4px 0 0 4px; } label:last-of-type span { border-radius: 0 4px 4px 0; }
   label input:checked + span { background: var(--sobre-fondo); color: var(--fondo); }
-  label input:focus-visible + span { outline: 3px solid var(--ambar); outline-offset: 3px; }
+  label input:focus-visible + span { position: relative; z-index: 1; outline: 3px solid var(--tinta); box-shadow: 0 0 0 6px var(--hueso); }
 
   .vaso { width: min(100%, 240px); margin-inline: auto; }
   .cristal {

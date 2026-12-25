@@ -1,6 +1,6 @@
 ---
 import Dibujo from './Dibujo.astro';
-import { carta, euros } from '../data/carta';
+import { carta, euros, hayPreciosDePrueba } from '../data/carta';
 
 const favoritos = carta.filter((p) => p.destacado);
 ---
@@ -23,6 +23,7 @@ const favoritos = carta.filter((p) => p.destacado);
       </li>
     ))}
   </ul>
+  {hayPreciosDePrueba && <p class="contenido">Carta de ejemplo: los productos y precios son provisionales.</p>}
 </section>
 
 <script>

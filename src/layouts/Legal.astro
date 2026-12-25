@@ -1,0 +1,27 @@
+---
+import Base from './Base.astro';
+import { actualizado } from '../data/legal';
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+---
+<Base titulo={`${titulo} · Central Park La Roda`} descripcion={descripcion}>
+  <article class="contenido">
+    <h1>{titulo}</h1>
+    <slot />
+    <p class="fecha">Última actualización: {actualizado}.</p>
+  </article>
+</Base>
+<style is:global>
+  article.contenido { max-width: 760px; padding-block: clamp(32px, 6vw, 80px); }
+  article h1 { font-size: clamp(48px, 9vw, 104px); margin-bottom: 28px; }
+  article h2 { font-size: 32px; margin: 40px 0 10px; }
+  article p, article ul { margin-bottom: 14px; }
+  article ul { padding-left: 1.2em; list-style: disc; }
+  article a { font-weight: 600; text-underline-offset: 4px; }
+  article dl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding-block: 10px; border-bottom: 1px solid var(--linea); }
+  article dt { font-weight: 600; }
+  article .pendiente { color: var(--acento); font-weight: 600; }
+  article .fecha { margin-top: 40px; color: var(--suave); }
+  article button { border: 0; cursor: pointer; }
+  @media (max-width: 480px) { article dl > div { grid-template-columns: 1fr; } }
+</style>

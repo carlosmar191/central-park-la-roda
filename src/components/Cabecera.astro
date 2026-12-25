@@ -34,7 +34,7 @@ import { negocio } from '../data/negocio';
     b.setAttribute('aria-checked', String(leerMomento() === 'pm'));
     document.querySelector('meta[name=theme-color]')!.setAttribute('content', leerMomento() === 'pm' ? '#25281c' : '#4e533d');
   };
-  b.addEventListener('click', () => ponerMomento(leerMomento() === 'am' ? 'pm' : 'am', { telon: true }));
+  b.addEventListener('click', () => ponerMomento(leerMomento() === 'am' ? 'pm' : 'am', { telon: true, recordar: true }));
   document.addEventListener('momento', pintar);
   pintar();
 </script>

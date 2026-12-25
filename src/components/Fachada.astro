@@ -188,7 +188,7 @@ const globos = Array.from({ length: 9 }, (_, i) => 110 + i * 175);
 
   // La taza y la copa del cristal también cambian el ambiente. El control accesible está en la cabecera.
   document.querySelectorAll<SVGGElement>('[data-poner]').forEach((g) =>
-    g.addEventListener('click', () => ponerMomento(g.dataset.poner as Momento, { telon: true })),
+    g.addEventListener('click', () => ponerMomento(g.dataset.poner as Momento, { telon: true, recordar: true })),
   );
 
   const seccion = document.getElementById('fachada')!;

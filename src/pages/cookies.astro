@@ -1,0 +1,32 @@
+---
+import Legal from '../layouts/Legal.astro';
+---
+<Legal titulo="Cookies" descripcion="Qué guarda esta web en tu dispositivo y cómo borrarlo.">
+  <p><strong>En corto:</strong> no usamos cookies propias, ni de publicidad ni de estadística. Por eso no te sale un aviso al entrar.</p>
+
+  <h2>Lo que guarda la web</h2>
+  <dl>
+    <div><dt>Nombre</dt><dd><code>momento</code>, en el almacenamiento local del navegador</dd></div>
+    <div><dt>Para qué</dt><dd>Recordar si has elegido AM o PM</dd></div>
+    <div><dt>Cuándo</dt><dd>Solo si pulsas el interruptor, la taza o la copa</dd></div>
+    <div><dt>Duración</dt><dd>Hasta que lo borres</dd></div>
+    <div><dt>Quién lo lee</dt><dd>Solo esta web. No sale de tu dispositivo</dd></div>
+  </dl>
+  <p>Es una preferencia que eliges tú y no se usa para nada más, así que no necesita consentimiento.</p>
+  <p><button type="button" class="boton" id="olvidar">Borrar mi elección</button></p>
+  <p id="hecho" role="status"></p>
+
+  <h2>Google Maps</h2>
+  <p>El mapa está apagado. Si pulsas «Ver el mapa aquí», se carga desde Google, que puede instalar sus propias cookies. Tu permiso vale solo para esa visita. Si no lo pulsas, no se carga nada y la web funciona igual.</p>
+  <p>Con «Quitar el mapa» deja de mostrarse. Las cookies que Google haya dejado se borran desde tu navegador. Más información en la <a href="https://policies.google.com/technologies/cookies?hl=es">página de cookies de Google</a>.</p>
+
+  <h2>Borrarlas desde el navegador</h2>
+  <p>En los ajustes de privacidad de tu navegador puedes borrar o bloquear las cookies y los datos de cualquier web.</p>
+</Legal>
+<script>
+  import { olvidarMomento } from '../lib/momento';
+  document.getElementById('olvidar')!.addEventListener('click', () => {
+    olvidarMomento();
+    document.getElementById('hecho')!.textContent = 'Borrado. La próxima vez la web se ajustará a la hora del día.';
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+import { negocio } from '../data/negocio';
+import { resenas } from '../data/resenas';
+
+const nota = resenas.nota.toLocaleString('es-ES', { minimumFractionDigits: 1 });
+---
+<section class="resenas" aria-labelledby="t-resenas">
+  <div class="contenido">
+    <p class="nota"><span class="solo-lector">Nota media en Google: </span>{nota}<small> de 5</small></p>
+    <div>
+      <h2 id="t-resenas">Lo dicen en Google</h2>
+      <p>Nota media de {resenas.total} reseñas en Google Maps, vista el {resenas.fecha}. Puede haber cambiado.</p>
+      <p><a class="boton" href={negocio.ficha}>Leer las reseñas en Google</a></p>
+      <p class="origen">Las escriben usuarios de Google. No las elegimos ni comprobamos que sean de clientes, y Google avisa de que tampoco las verifica.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .resenas { padding-block: clamp(48px, 7vw, 96px); }
+  .resenas .contenido { border-top: 2px solid var(--linea); padding-top: clamp(48px, 7vw, 96px); }
+  .contenido { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(32px, 8vw, 128px); align-items: center; }
+  .nota { font: 700 clamp(160px, 26vw, 360px)/.78 var(--titular); letter-spacing: -.03em; color: var(--acento); }
+  :global([data-momento='pm']) .nota { color: var(--ambar); }
+  .nota small { font-size: clamp(28px, 3vw, 44px); letter-spacing: 0; color: var(--sobre-fondo); }
+  h2 { font-size: clamp(44px, 6vw, 84px); margin-bottom: 14px; }
+  .boton { margin-block: 20px; }
+  .origen { max-width: 58ch; }
+  @media (max-width: 760px) { .contenido { grid-template-columns: minmax(0, 1fr); } }
+</style>

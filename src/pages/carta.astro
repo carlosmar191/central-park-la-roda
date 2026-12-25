@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { legal } from '../data/legal';
 import { carta, categorias, euros, hayPreciosDePrueba } from '../data/carta';
 ---
 <Base titulo="Carta de Central Park, cafetería en La Roda" descripcion="Cafés, tostadas, bollería, picoteo y bebidas de Central Park La Roda.">
@@ -37,7 +38,8 @@ import { carta, categorias, euros, hayPreciosDePrueba } from '../data/carta';
     ))}
     <p id="nada" hidden>No hay nada con esa búsqueda. <button type="button">Ver toda la carta</button></p>
     <p id="cuenta" class="solo-lector" role="status"></p>
-    <p class="aviso">Consulta los alérgenos en barra.</p>
+    <p class="aviso">Consulta los alérgenos en barra. La cerveza y el vino, solo para mayores de 18 años.</p>
+    {legal.ivaIncluido && <p class="aviso">Precios con IVA incluido.{legal.recargos && ` ${legal.recargos}`}</p>}
   </div>
 </Base>
 
@@ -103,7 +105,7 @@ import { carta, categorias, euros, hayPreciosDePrueba } from '../data/carta';
   label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   label span { display: grid; place-items: center; height: 100%; min-height: 48px; font-weight: 600; }
   label input:checked + span { background: var(--sobre-fondo); color: var(--fondo); }
-  label input:focus-visible + span { outline: 3px solid var(--ambar); outline-offset: 4px; }
+  label input:focus-visible + span { position: relative; z-index: 1; outline: 3px solid var(--tinta); box-shadow: 0 0 0 6px var(--hueso); }
 
   .categorias { position: sticky; top: 64px; z-index: 5; background: var(--fondo); border-bottom: 2px solid var(--sobre-fondo); }
   .categorias .contenido { position: relative; display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }

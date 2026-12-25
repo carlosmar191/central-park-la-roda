@@ -90,7 +90,9 @@ Una portada larga y una página de carta.
 | 3. Favoritos | 5 productos en grande (`destacado` en `carta.json`) | Arrastrar o deslizar, con botones y teclado |
 | 4. La pared | Láminas ilustradas propias en marcos negros; se cambian por fotos del local cuando haya | Pulsar un cuadro lo descuelga y amplía |
 | 5. El café | Origen, tostador y bolsas para casa | Selector sencillo: suave/intenso, con leche/solo |
-| 6. Visítanos | Horario, mapa, teléfono, accesibilidad | Ruta en Maps; el mapa carga al pulsarlo |
+| 6. Reseñas | Nota media de Google con su fecha y enlace a la ficha | Ninguna: se leen en Google |
+| 7. Visítanos | Horario, mapa, teléfono, accesibilidad | Ruta en Maps; el mapa carga al pulsarlo |
+| `/aviso-legal`, `/privacidad`, `/cookies` | Textos legales, enlazados desde el pie | Botón que borra la preferencia guardada |
 | `/carta` | Carta completa con precios y alérgenos | Categorías fijas, buscador y filtro mañana/tarde. Los de dieta y alérgeno, cuando haya datos |
 
 En móvil, barra inferior fija con **Carta · Llamar · Cómo llegar**.
@@ -168,6 +170,8 @@ src/
   data/carta.json     carta del punto 5
   data/momentos.ts    qué hay en la mesa a cada hora
   data/cafes.ts       selector de café
+  data/legal.ts       titular, IVA y recargos (null = pendiente)
+  data/resenas.ts     nota de Google y fecha en que se vio
   components/         una sección por archivo
   layouts/  pages/    index.astro, carta.astro, legales
   styles/tokens.css   colores, tipografía, espacios
@@ -188,7 +192,7 @@ type Producto = {
 
 ### Trabajar con el proyecto
 - `npm install` y después `npm run dev` para verla en local. `npm run check` revisa los tipos.
-- `npm run vista-previa` genera `vista-previa/`, dos páginas sueltas que se abren con doble clic, sin servidor.
+- `npm run vista-previa` genera `vista-previa/`, páginas sueltas que se abren con doble clic, sin servidor.
 - Carpeta de Carlos: `C:\Users\carlo\OneDrive\Desktop\CENTRAL PARK`. Cada avance se deja ahí y también en GitHub. Está en OneDrive: no guardes en ella `node_modules/` ni `dist/`.
 
 Los componentes leen de `src/data/`. Ningún precio, horario o teléfono se escribe a mano en una página.
@@ -209,11 +213,22 @@ Fotos que conviene pedir: fachada de día y de noche, barra, pared de carteles, 
 - WCAG 2.2 AA: foco visible, zonas táctiles de 44 px, textos alternativos y encabezados en orden.
 - SEO local: título con "cafetería en La Roda", JSON-LD `CafeOrCoffeeShop` con datos ✅ y Open Graph.
 - "Abierto ahora" se calcula en `Europe/Madrid`, con el cierre de medianoche del viernes y una lista de festivos editable.
-- Aviso legal, privacidad y cookies antes de publicar. Sin cookies de terceros no hace falta banner: por eso el mapa carga al pulsarlo.
+- `npm run publicable` es la única forma de compilar para publicar: falla mientras falten datos del titular, IVA, recargos, horario del viernes, precios reales o alérgenos.
+
+### Reglas legales (los 20 puntos que pidió Carlos el 25/12/2026)
+- **Reseñas:** solo la nota y el total, con fecha, y el enlace a Google. No se copian textos ni nombres: Google no permite guardarlos y son de quien los escribe. Nunca se inventan, se filtran ni se piden a cambio de algo. Sin `aggregateRating` en el JSON-LD.
+- **Datos:** la web no recoge ninguno. Si algún día hay formulario, boletín, reservas o estadísticas, hay que revisar antes privacidad, cookies, casillas sin premarcar y baja en los correos.
+- **Cookies:** ninguna propia. Solo `localStorage.momento`, y solo si se pulsa el interruptor, la taza o la copa. Google Maps carga al pulsarlo. Al publicar, comprobar que Cloudflare no añade cookies ni analítica.
+- **Venta online:** no hay, por eso no hay política de devoluciones propia ni cargos ocultos. Si la hay, cambia todo este apartado.
+- **Textos:** nada que no esté ✅, como "café de especialidad" o "el mejor".
+- **Licencias:** Barlow lleva su licencia OFL en `public/licencias/`. Todo recurso nuevo se acredita en el aviso legal.
+- **Festivos:** en `diasDudosos` la web pide llamar en vez de afirmar que está abierto.
+- **Accesibilidad:** foco de dos tonos, enlace "Saltar al contenido" y axe-core sin fallos en todas las páginas, en AM y PM.
+- Los textos legales no los ha revisado un abogado.
 
 ## 9. Forma de trabajar
 
-Hecho (23/12/2026): pasos 1 a 4, con carta de ejemplo e ilustraciones propias. Falta el paso 5.
+Hecho: pasos 1 a 4, con carta de ejemplo e ilustraciones propias (23/12/2026), y reseñas y textos legales (25/12/2026). Falta el resto del paso 5.
 
 1. Base del proyecto, tokens y datos.
 2. Fachada y cambio AM/PM: aquí se decide el tono. Enseñar a Carlos antes de seguir.
@@ -235,4 +250,6 @@ Hecho (23/12/2026): pasos 1 a 4, con carta de ejemplo e ilustraciones propias. F
 - [ ] Instagram, WhatsApp y correo
 - [ ] Terraza, tostador y venta de café en bolsa
 - [ ] Quién actualizará la carta y con qué frecuencia
-- [ ] Titular del negocio, para los textos legales
+- [ ] Titular del negocio: nombre, NIF, domicilio y correo, y registro si es sociedad
+- [ ] Si los precios llevan IVA y si hay recargo de terraza
+- [ ] Festivos locales de La Roda
